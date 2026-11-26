@@ -38,10 +38,12 @@ object RetrofitClient {
 }
 
 /**
- * [로컬 보완] 읽기 요청(GET: 역 목록·역 검색·역 상세)만 연결 오류 때 한 번 더 보낸다.
- * 같은 요청을 두 번 보내도 결과가 같고 AI 호출이 없어서 안전하다.
- * AI 해석(POST)은 다시 보내면 Gemini 호출을 한 번 더 쓰므로 자동으로 다시 보내지 않는다
- * (사용자가 'AI로 다시 시도'를 누를 때만).
+ * [로컬 보완] 두 번 보내도 결과가 같고 AI(Gemini) 호출이 없는 요청만, 연결 오류 때 한 번 더 보낸다.
+ * - GET 전부 (역 목록·검색·역 상세)
+ * - POST /v1/routes/search (경로 탐색), /v1/stations/resolve (역 이름 대조), /v1/conditions/reset (조건 초기화)
+ * 다시 보내지 않는 것: AI 해석(/v1/conditions/interpret — Gemini 비용, 사용자가 'AI로 다시 시도'로만),
+ * 출발·도착 바꾸기(/v1/stations/swap — 두 번 하면 원래대로 돌아감) 등 나머지 POST,
+ * 그리고 화면이 이미 취소한 요청.
  */
 private class RetryReadOnceInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -49,8 +51,15 @@ private class RetryReadOnceInterceptor : Interceptor {
         return try {
             chain.proceed(request)
         } catch (e: IOException) {
-            if (request.method != "GET") throw e
+            if (chain.call().isCanceled() || !isSafeToResend(request.method, request.url.encodedPath)) throw e
             chain.proceed(request)
         }
+    }
+
+    private fun isSafeToResend(method: String, path: String): Boolean =
+        method == "GET" || (method == "POST" && path in SAFE_POST_PATHS)
+
+    private companion object {
+        val SAFE_POST_PATHS = setOf("/v1/routes/search", "/v1/stations/resolve", "/v1/conditions/reset")
     }
 }
