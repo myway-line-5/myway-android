@@ -2,6 +2,7 @@ package com.myway.app.data.repository
 
 import com.myway.app.data.remote.MyWayApi
 import com.myway.app.data.remote.dto.InterpretRequestDto
+import com.myway.app.data.remote.dto.SessionResultDto
 import com.myway.app.data.remote.dto.StationResolveRequestDto
 import com.myway.app.data.remote.dto.toDomain
 import com.myway.app.data.remote.safeApiCall
@@ -45,9 +46,17 @@ class RealConditionRepository(
         }
     }
 
-    override suspend fun resetConditions(): Resource<Unit> = safeApiCall { api.resetConditions().close() }
+    override suspend fun resetConditions(): Resource<Unit> = sessionCall { api.resetConditions() }
 
-    override suspend fun newSearch(): Resource<Unit> = safeApiCall { api.newSearch().close() }
+    override suspend fun newSearch(): Resource<Unit> = sessionCall { api.newSearch() }
+
+    /** HTTP 200 이어도 본문 result 가 "success" 일 때만 성공으로 본다 */
+    private suspend fun sessionCall(call: suspend () -> SessionResultDto): Resource<Unit> =
+        when (val r = safeApiCall { call() }) {
+            is Resource.Failure -> r
+            is Resource.Success ->
+                if (r.data.result == "success") Resource.Success(Unit) else Resource.Failure(AppError.Server)
+        }
 
     // 사용자가 쓴 이름으로 서버가 찾은 후보 역. 없으면 오타 교정 제안의 후보를 쓴다
     private suspend fun matches(slot: StationSlot?): List<Station> {

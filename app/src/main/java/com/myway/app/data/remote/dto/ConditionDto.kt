@@ -93,3 +93,9 @@ fun ConditionsDto.toDomain(): RouteCondition = RouteCondition(
     ),
     preference = preference?.toDomain()
 )
+
+/** 조건 초기화·새 검색 응답. HTTP 200 이어도 result 가 business_failure 일 수 있음 (예: SESSION_NOT_FOUND) */
+data class SessionResultDto(
+    @SerializedName("result") val result: String?,
+    @SerializedName("error_code") val errorCode: String?
+)
