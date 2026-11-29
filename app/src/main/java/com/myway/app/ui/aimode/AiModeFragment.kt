@@ -677,7 +677,8 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
                 b.title.text = getString(R.string.ai_fac_title, s.item.name.displayName(), what)
                 b.subtitle.text = if (s.found) getString(R.string.ai_fac_found, s.items.size) else getString(R.string.ai_fac_none, what)
                 b.options.removeAllViews()
-                s.items.forEach { f -> b.options.addView(option(FacilityNames.name(requireContext(), f), f.where, onClick = null)) }
+                // [로컬 보완] 위치가 없으면 빈 둘째 줄을 만들지 않음 (이름이 가운데에 맞게)
+                s.items.forEach { f -> b.options.addView(option(FacilityNames.name(requireContext(), f), f.where.ifBlank { null }, onClick = null)) }
                 buttons(R.string.ai_fac_detail to { openStation(s.item) }, R.string.ai_fac_go to { routeTo(s.item) })
             }
             is AiUiState.Failed -> {

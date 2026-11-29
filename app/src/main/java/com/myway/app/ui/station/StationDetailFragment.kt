@@ -301,19 +301,23 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 minimumHeight = dp(44)
-                setPadding(0, dp(10), 0, 0)
-                contentDescription = "${facilityName(f)}, ${f.where}"
-                addView(text(com.myway.app.ui.common.FacilityNames.badge(f), R.style.Text_MyWay_Caption12Bold, R.color.text_primary).apply {
+                setPadding(0, dp(5), 0, dp(5))                     // [로컬 보완] 위아래 같게 (위에만 있어 줄이 밀려 보였음)
+                contentDescription = if (f.where.isBlank()) facilityName(f) else "${facilityName(f)}, ${f.where}"
+                val badge = com.myway.app.ui.common.FacilityNames.badge(f)
+                addView(text(badge, R.style.Text_MyWay_Caption12Bold, R.color.text_primary).apply {
                     gravity = Gravity.CENTER; setBackgroundResource(R.drawable.bg_detail_code)
-                    maxLines = 1                                    // 긴 약칭(자전거·BIKE)은 칸에 맞게 글자만 작아짐
-                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                        this, 8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+                    // [로컬 보완] 자동 글자 줄이기가 기기에 따라 안 먹어 '자전거'가 칸 밖으로 나감 → 긴 약칭은 처음부터 작게
+                    maxLines = 1; setPadding(0, 0, 0, 0); includeFontPadding = false
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, if (badge.length > 2) 10f else 12f)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }, LinearLayout.LayoutParams(dp(36), dp(36)))
                 addView(LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
                     addView(text(facilityName(f), R.style.Text_MyWay_Body16Bold, R.color.text_primary))
-                    addView(text(f.where, R.style.Text_MyWay_Label14Medium, R.color.text_secondary))
+                    // [로컬 보완] 위치가 없으면 빈 줄을 숨김 → 이름이 아이콘 가운데에 맞음 (빈 줄이 자리를 차지해 이름이 위로 떠 보였음)
+                    addView(text(f.where, R.style.Text_MyWay_Label14Medium, R.color.text_secondary).apply {
+                        isVisible = f.where.isNotBlank()
+                    })
                 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
             })
         }
