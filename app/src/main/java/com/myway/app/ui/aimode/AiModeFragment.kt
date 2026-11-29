@@ -433,8 +433,9 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
             }
             is AiUiState.Failed -> { v.say(getString(R.string.ai_failed_title)); endVoice(quiet = true) }
             is AiUiState.FacilityAnswer -> {
-                val f = s.items.first()
-                v.say(if (s.found) getString(R.string.ai_fac_voice, s.item.name.displayName(), FacilityNames.name(requireContext(), f), f.where.replace(" · ", ", "))
+                // 역에 편의시설 정보가 하나도 없으면 목록이 비어 있음 → first()로 앱이 꺼지지 않게 firstOrNull
+                val f = s.items.firstOrNull()
+                v.say(if (s.found && f != null) getString(R.string.ai_fac_voice, s.item.name.displayName(), FacilityNames.name(requireContext(), f), f.where.replace(" · ", ", "))
                     else getString(R.string.ai_fac_none, getString(s.label)))
                 endVoice(quiet = true)
             }
