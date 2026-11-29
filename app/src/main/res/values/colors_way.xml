@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 웨이 노선색(보라) · 홈 MYWAY 역명판 (라이트). 다크는 values-night/colors_way.xml -->
+    <color name="way_line">#8466FF</color>
+    <color name="way_sign_bg">#FFFFFF</color>
+    <color name="way_sign_pressed">#EEE8FF</color>
+    <color name="way_sign_text">#1C2659</color>
+    <!-- AI 모드는 항상 어두운 화면 → 다크 판을 고정으로 -->
+    <color name="way_line_dark">#A487FF</color>
+    <color name="way_sign_bg_dark">#1C2040</color>
+    <color name="way_sign_pressed_dark">#2A2F55</color>
+    <!-- 웨이의 방 (도트 화면은 테마와 상관없이 항상 어둡게) -->
+    <color name="way_room_bg">#0E1020</color>
+</resources>

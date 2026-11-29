@@ -11,6 +11,9 @@
         <item name="fontFamily">@font/noto_sans_kr</item>
         <!-- Noto Sans KR 은 위아래 여백(font padding)이 커서 작은 원·칩 안 글자가 아래로 밀리거나 잘림 → 끔 -->
         <item name="android:textViewStyle">@style/Widget.MyWay.TextView</item>
+        <!-- 앱 설정 '라이트'인데 폰이 다크 모드면, 일부 폰(삼성·샤오미 등)이 앱 화면을 강제로 어둡게 바꿈(Force Dark).
+             테마는 앱이 직접 고르므로 강제 변환을 끔 -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
     <style name="Widget.MyWay.TextView" parent="Widget.AppCompat.TextView">
@@ -18,4 +21,4 @@
     </style>
 
     <style name="Theme.MyWay" parent="Base.Theme.MyWay" />
-</resources>
+</resources>

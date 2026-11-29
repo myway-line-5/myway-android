@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 웨이의 방: 메인화면(승강장) 위에 입장 인트로를 덮어 재생 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/way_room_bg">
+
+    <com.myway.app.ui.way.WayRoomView
+        android:id="@+id/room"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.myway.app.ui.way.WayRailView
+        android:id="@+id/rail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/way_rail_desc"
+        android:visibility="gone" />
+
+    <com.myway.app.ui.way.WayShopView
+        android:id="@+id/shop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/way_shop_desc"
+        android:visibility="gone" />
+
+    <!-- 웨이의 방 설정 -->
+    <com.myway.app.ui.way.WaySettingsView
+        android:id="@+id/settings"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- 웨이의 방 도움말 -->
+    <com.myway.app.ui.way.WayHelpView
+        android:id="@+id/help"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <com.myway.app.ui.way.WayIntroView
+        android:id="@+id/intro"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/way_intro_desc" />
+
+    <!-- 기존 앱 연계: 내릴 때가 되면 무엇보다 위에 알림 → 안내 화면으로 -->
+    <com.myway.app.ui.way.WayAlertView
+        android:id="@+id/alert"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+</FrameLayout>

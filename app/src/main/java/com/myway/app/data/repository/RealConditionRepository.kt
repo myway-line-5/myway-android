@@ -45,6 +45,10 @@ class RealConditionRepository(
         }
     }
 
+    override suspend fun resetConditions(): Resource<Unit> = safeApiCall { api.resetConditions().close() }
+
+    override suspend fun newSearch(): Resource<Unit> = safeApiCall { api.newSearch().close() }
+
     // 사용자가 쓴 이름으로 서버가 찾은 후보 역. 없으면 오타 교정 제안의 후보를 쓴다
     private suspend fun matches(slot: StationSlot?): List<Station> {
         if (slot == null) return emptyList()

@@ -87,4 +87,7 @@
     <string name="ai_fac_detail">Station info</string>
     <string name="ai_fac_go">Route here</string>
     <string name="ai_fac_voice">%2$s at %1$s: %3$s.</string>
+    <string name="ai_reset_conditions">Clear conditions</string>
+    <string name="ai_reset_done">Conditions cleared. Your stations stay the same</string>
+    <string name="ai_reset_failed">Couldn\'t clear. Tap to try again</string>
 </resources>

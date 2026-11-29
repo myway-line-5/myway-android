@@ -34,4 +34,6 @@
     <string name="tut_7_body">음성·알림·경로 기준·언어를 내 방식대로 바꿔요</string>
     <string name="tut_8_title">도움말</string>
     <string name="tut_8_body">이 안내는 ? 버튼에서 언제든 다시 볼 수 있어요</string>
+    <string name="perm_location_title">이동거리를 모으려면\n위치 권한이 필요해요</string>
+    <string name="perm_location_body">웨이의 방에서 쓰는 이동거리는 실제로 이동했을 때만 쌓여요. 출발과 도착 때 한 번씩만 확인하고 저장하지 않아요. 허용하지 않아도 길안내는 그대로 돼요</string>
 </resources>

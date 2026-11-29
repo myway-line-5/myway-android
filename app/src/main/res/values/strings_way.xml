@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="way_sign_desc">MYWAY, 웨이의 방 들어가기</string>
+    <string name="way_intro_desc">웨이의 방 입장 화면, 누르면 건너뛰기</string>
+    <string name="way_exit">웨이의 방 나가기</string>
+
+    <!-- 메인화면 (승강장) -->
+    <string name="way_room_title">웨이의 방</string>
+    <string name="way_room_desc">웨이의 방 승강장. 웨이를 누르면 반응하고, 꾹 누르면 옮길 수 있어요</string>
+    <string name="way_btn_shop">상점</string>
+    <string name="way_btn_closet">보관함</string>
+    <string name="way_btn_game">미니게임</string>
+    <string name="way_btn_trophy">업적</string>
+    <string name="way_btn_exit">나가기</string>
+    <string name="way_board_next">다음역 %1$s · %2$d역 남음</string>
+    <string name="way_board_game">미니게임행 열차가 들어옵니다</string>
+    <string name="way_line_next">곧 %s에 도착해!</string>
+    <string name="way_line_left">%d역만 더 가면 돼!</string>
+    <string name="way_soon">곧 열려요!</string>
+
+    <!-- 미니게임 · 선로 잇기 -->
+    <string name="way_rail_desc">선로 잇기 미니게임. 타일을 눌러 돌려서 출발에서 도착까지 선로를 이어주세요</string>
+    <string name="way_rail_hint">타일을 눌러 회전 · 출발에서 도착까지 선로를 이어주세요</string>
+    <string name="way_rail_next">다음 단계</string>
+    <string name="way_rail_count">연결 %1$d / %2$d   ·   회전 %3$d</string>
+    <!-- 상점 · 보관함 -->
+    <string name="way_shop_desc">웨이의 방 상점과 보관함. 코스튬과 배경을 골라 미리 보고 사거나 착용해요</string>
+    <string name="way_shop_hold">보유</string>
+    <string name="way_shop_total">누적 %s km</string>
+    <string name="way_km">%s km</string>
+    <string name="way_shop_tab_costume">코스튬</string>
+    <string name="way_shop_tab_bg">배경</string>
+    <string name="way_shop_hint_costume">코스튬을 누르면 웨이가 바로 입어 봐요</string>
+    <string name="way_shop_hint_bg">배경을 누르면 위에서 바로 바뀌어 보여요</string>
+    <string name="way_shop_hint_preview">미리보기 중 · 전체 보기로 크게 확인</string>
+    <string name="way_storage_hint_bg">가진 배경을 누르면 미리보기</string>
+    <string name="way_chip_now">지금 배경 · %s</string>
+    <string name="way_chip_preview">미리보기 · %s</string>
+    <string name="way_chip_full">전체 보기</string>
+    <string name="way_tag_owned">보유</string>
+    <string name="way_tag_unlock">누적 %s km</string>
+    <string name="way_badge_equipped">착용 중</string>
+    <string name="way_btn_select_bg">배경을 선택하세요</string>
+    <string name="way_btn_buy">구매하기 · %s km</string>
+    <string name="way_btn_need">%s km 더 필요해요</string>
+    <string name="way_btn_unlock">누적 %s km 달성 시 해금</string>
+    <string name="way_btn_equip">착용하기</string>
+    <string name="way_btn_equipped">착용 중</string>
+    <string name="way_storage_empty">아직 모은 코스튬이 없어요</string>
+    <string name="way_storage_empty_sub">상점에서 이동거리로 구매하거나 업적으로 얻을 수 있어요</string>
+    <string name="way_go_shop">상점 가기</string>
+    <string name="way_preview_close">닫기</string>
+    <string name="way_preview_sub">선택한 배경 · 실제 화면 크기</string>
+    <string name="way_bg_base">낡은 승강장</string>
+    <string name="way_tag_stage">미니게임 %d단계</string>
+    <string name="way_tag_score">미니게임 %s점</string>
+    <string name="way_btn_unlock_stage">미니게임 %d단계 깨면 해금</string>
+    <string name="way_btn_unlock_score">미니게임 %s점 넘으면 해금</string>
+    <string name="way_btn_select_cos">코스튬을 선택하세요</string>
+    <string name="way_btn_unequip">벗기</string>
+    <string name="way_storage_hint_cos">가진 코스튬을 누르면 입어 봐요</string>
+    <string name="way_bg_clean">깨끗한 승강장</string>
+    <string name="way_bg_sakura">벚꽃 승강장</string>
+    <string name="way_bg_rain">비 오는 승강장</string>
+    <string name="way_bg_snow">눈 내리는 승강장</string>
+    <string name="way_bg_ocean">바닷속 승강장</string>
+    <string name="way_bg_star">별빛 승강장</string>
+    <string name="way_bg_sunset">노을 승강장</string>
+    <string name="way_bg_night">한밤 승강장</string>
+    <string name="way_bg_gold">황금 승강장</string>
+    <string name="way_bg_temple">신전 승강장</string>
+    <string name="way_bg_desert">사막 승강장</string>
+    <string name="way_bg_jungle">정글 승강장</string>
+    <string name="way_bg_volcano">화산 승강장</string>
+    <string name="way_bg_space">우주 정거장</string>
+    <string name="way_bg_aurora">오로라 승강장</string>
+    <string name="way_bg_halloween">할로윈 승강장</string>
+    <string name="way_bg_xmas">크리스마스 승강장</string>
+    <string name="way_bg_beach">해변 승강장</string>
+    <string name="way_bg_autumn">단풍 승강장</string>
+    <string name="way_bg_rainbow">무지개 승강장</string>
+    <string name="way_bg_neon">네온 시티 승강장</string>
+    <string name="way_bg_palace">궁궐 승강장</string>
+    <string name="way_bg_cloud">구름 위 승강장</string>
+    <string name="way_bg_candy">사탕 나라 승강장</string>
+    <string name="way_bg_library">도서관 승강장</string>
+    <string name="way_bg_icecave">얼음 동굴 승강장</string>
+    <string name="way_bg_flower">꽃밭 승강장</string>
+    <string name="way_bg_gem">보석 광산 승강장</string>
+    <!-- 코스튬 -->
+    <string name="way_cos_sprout">새싹</string>
+    <string name="way_cos_ribbon">빨간 리본</string>
+    <string name="way_cos_bowtie">나비넥타이</string>
+    <string name="way_cos_party">파티 고깔</string>
+    <string name="way_cos_cat_ears">고양이 귀</string>
+    <string name="way_cos_bunny">토끼 귀</string>
+    <string name="way_cos_heart_glasses">하트 안경</string>
+    <string name="way_cos_flower_crown">꽃 화관</string>
+    <string name="way_cos_santa">산타 모자</string>
+    <string name="way_cos_shades">선글라스</string>
+    <string name="way_cos_chef">요리사 모자</string>
+    <string name="way_cos_frog">개구리 모자</string>
+    <string name="way_cos_cap_staff">역무원 모자</string>
+    <string name="way_cos_helmet">노란 안전모</string>
+    <string name="way_cos_devil">악마 뿔</string>
+    <string name="way_cos_ninja">닌자 머리띠</string>
+    <string name="way_cos_muffler">줄무늬 목도리</string>
+    <string name="way_cos_wizard">마법사 모자</string>
+    <string name="way_cos_engineer">기관사 모자</string>
+    <string name="way_cos_headphones">헤드폰</string>
+    <string name="way_cos_pirate">해적 모자</string>
+    <string name="way_cos_cowboy">카우보이 모자</string>
+    <string name="way_cos_grad_cap">학사모</string>
+    <string name="way_cos_monocle">신사 외눈안경</string>
+    <string name="way_cos_crown">왕관</string>
+    <string name="way_cos_halo">천사 링</string>
+    <string name="way_cos_lightning">번개 안테나</string>
+    <string name="way_cos_viking">바이킹 투구</string>
+    <string name="way_cos_space_helmet">우주 헬멧</string>
+    <!-- 웨이 말풍선: 표정별 (터치할 때 + 가만히 있을 때 가끔) -->
+    <string-array name="way_say_smile">
+        <item>안녕! 오늘도 같이 가자</item>
+        <item>어디 가는 길이야?</item>
+        <item>오늘도 무사히 도착하자</item>
+        <item>천천히 가도 괜찮아</item>
+        <item>창밖 구경하는 중~</item>
+    </string-array>
+    <string-array name="way_say_excited">
+        <item>지하철 타는 거 좋아!</item>
+        <item>오늘은 어디로 떠나볼까?</item>
+        <item>환승도 문제없어!</item>
+        <item>미니게임 한 판 어때?</item>
+        <item>출발 진행~!</item>
+    </string-array>
+    <string-array name="way_say_heart">
+        <item>MYWAY랑 함께라 든든해</item>
+        <item>같이 다녀서 좋아</item>
+        <item>오늘도 수고했어!</item>
+    </string-array>
+    <string-array name="way_say_wink">
+        <item>자리 날 것 같은 예감!</item>
+        <item>빠른 길은 내가 알지~</item>
+        <item>비밀인데… 2호선이 제일 좋아</item>
+    </string-array>
+    <string-array name="way_say_surprised">
+        <item>어? 벌써 도착?</item>
+        <item>방금 열차 지나갔어!</item>
+        <item>여기 거미줄 있어!</item>
+    </string-array>
+    <string-array name="way_say_sleepy">
+        <item>졸려… 몇 역 남았지?</item>
+        <item>조금만 자도 될까…</item>
+        <item>하암~ 내릴 때 깨워줘</item>
+    </string-array>
+
+    <!-- 업적 · 시연 -->
+    <string name="way_ach_total">누적 이동거리 · 업적 기준</string>
+    <string name="way_ach_count">달성 %1$d / %2$d</string>
+    <string name="way_ach_game">미니게임 최고 %1$d단계 · %2$s점</string>
+    <string name="way_ach_reward">보상 · %s</string>
+    <string name="way_ach_done">달성!</string>
+    <string name="way_demo_title">시연용 버튼 · 발표 때만 보여요</string>
+    <string name="way_demo_trip">+13.7 km</string>
+    <string name="way_demo_100">+100 km</string>
+    <string name="way_demo_all">업적 모두</string>
+    <string name="way_ach_first">첫 도착</string>
+    <string name="way_ach_first_d">길안내를 끝까지 따라 처음 도착하기</string>
+    <string name="way_ach_marathon">마라톤 완주</string>
+    <string name="way_ach_marathon_d">누적 42.2 km · 마라톤 한 번 거리</string>
+    <string name="way_ach_ten">열 번의 여정</string>
+    <string name="way_ach_ten_d">누적 137.3 km · 지하철 평균 이동 10회</string>
+    <string name="way_ach_seoul">서울 지하철 한 바퀴</string>
+    <string name="way_ach_seoul_d">누적 384.6 km · 서울 지하철 전 노선 길이</string>
+    <string name="way_ach_busan">부산 왕복</string>
+    <string name="way_ach_busan_d">누적 800 km · 서울~부산 약 400 km 왕복</string>
+    <string name="way_ach_hundred">백 번의 여정</string>
+    <string name="way_ach_hundred_d">누적 1,373 km · 지하철 평균 이동 100회</string>
+
+    <string name="way_ach_stage6">선로 수리공</string>
+    <string name="way_ach_stage6_d">미니게임 6단계 깨기</string>
+    <string name="way_ach_stage12">우주로 가는 선로</string>
+    <string name="way_ach_stage12_d">미니게임 12단계 깨기 · 최고 난이도</string>
+    <string name="way_ach_score5k">번개 손</string>
+    <string name="way_ach_score5k_d">미니게임 최고 점수 5,000점</string>
+    <string name="way_ach_score10k">보석 같은 기록</string>
+    <string name="way_ach_score10k_d">미니게임 최고 점수 10,000점</string>
+    <string name="way_ach_tab_progress">진행 중</string>
+    <string name="way_ach_tab_done">완료</string>
+    <string name="way_ach_sum">달성</string>
+    <string name="way_ach_claim">받기</string>
+    <string name="way_ach_reward_bg">배경 %d종</string>
+    <string name="way_ach_reward_cos">코스튬 %d종</string>
+    <string name="way_ach_reward_got">보상 · %s · 받음</string>
+    <string name="way_ach_pop_title">업적 달성!</string>
+    <string name="way_ach_pop_reward">보상 · %s이 보관함에 들어갔어요</string>
+    <string name="way_ach_ok">확인</string>
+    <string name="way_ach_empty">아직 받은 업적이 없어요</string>
+    <string name="way_tier_bronze">브론즈</string>
+    <string name="way_tier_silver">실버</string>
+    <string name="way_tier_gold">골드</string>
+    <string name="way_tier_diamond">다이아</string>
+    <string name="way_btn_go_claim">업적에서 받기</string>
+    <string name="way_board_back">미니게임에서 돌아왔어요</string>
+    <string name="way_rail_best_stage">최고 단계</string>
+    <string name="way_rail_best_score">최고 점수</string>
+    <string name="way_rail_stage_v">%d단계</string>
+    <string name="way_rail_score_v">%s점</string>
+    <string name="way_rail_quit_title">미니게임을 그만할까요?</string>
+    <string name="way_rail_quit_desc">지금까지 깬 기록은 저장돼요</string>
+    <string name="way_rail_quit">그만하기</string>
+    <string name="way_rail_stay">계속하기</string>
+    <string name="trip_way_hint">가는 동안 웨이의 방에서 놀아요 · 내릴 때 불러 드려요</string>
+    <string name="way_leave_soon_dest">%d역 뒤 도착이에요</string>
+    <string name="way_leave_soon_transfer">%d역 뒤 환승이에요</string>
+    <string name="way_leave_station">%s에서 내려요</string>
+    <string name="way_leave_board">열차가 도착했어요</string>
+    <string name="way_leave_board_sub">탔는지 알려 주세요</string>
+    <string name="way_leave_alight">지금 내리세요</string>
+    <string name="way_leave_alight_sub">환승 안내를 확인해요</string>
+    <string name="way_leave_check">안내를 확인해 주세요</string>
+    <string name="way_leave_check_sub">경로가 바뀌었을 수 있어요</string>
+    <string name="way_leave_arrived">도착했어요</string>
+    <string name="way_leave_arrived_sub">도착 안내를 확인해요</string>
+    <string name="way_leave_saved">진행은 저장했어요 · %d초 뒤 안내 화면으로</string>
+    <string name="way_leave_go">지금 돌아가기</string>
+    <string name="way_set_sound">소리</string>
+    <string name="way_set_music">배경음</string>
+    <string name="way_set_sfx">효과음</string>
+    <string name="way_set_etc">기타</string>
+    <string name="way_set_vib">진동</string>
+    <string name="way_set_intro">입장 인트로</string>
+    <string name="way_set_intro_d">들어올 때 열차 타는 연출 보기</string>
+    <string name="way_set_alert">내릴 때 알림</string>
+    <string name="way_set_alert_d">안내 중 2역 전에 안내 화면으로 데려다줘요</string>
+    <string name="way_set_more">더보기</string>
+    <string name="way_set_app">앱 설정</string>
+    <string name="way_set_app_d">알림 · 글자 크기 등</string>
+    <string name="tut_way_title">웨이의 방</string>
+    <string name="tut_way_body">역명판을 누르면 웨이의 방! 이동한 거리로 웨이를 꾸미고 미니게임도 해요</string>
+    <string name="way_help_km">이동거리 모으기</string>
+    <string name="way_help_km_d">길안내를 끝까지 받으면 탄 거리만큼 쌓여요</string>
+    <string name="way_help_shop">상점</string>
+    <string name="way_help_shop_d">모은 거리로 코스튬·배경을 사요</string>
+    <string name="way_help_closet">보관함</string>
+    <string name="way_help_closet_d">가진 것을 골라 웨이에게 입혀요</string>
+    <string name="way_help_game">미니게임</string>
+    <string name="way_help_game_d">선로를 이어 웨이를 도착지까지 보내요</string>
+    <string name="way_help_trophy">업적</string>
+    <string name="way_help_trophy_d">목표를 이루면 특별한 보상을 받아요</string>
+    <string name="way_help_play">웨이와 놀기</string>
+    <string name="way_help_play_d">누르면 반응하고, 꾹 눌러 들어서 옮겨요</string>
+    <string name="way_help_trip">가는 동안 놀기</string>
+    <string name="way_help_trip_d">안내 중엔 내리기 2역 전에 알려 줘요</string>
+    <string name="way_help_close">닫기</string>
+    <string name="ai_cos_on">코스튬 ON</string>
+    <string name="ai_cos_off">코스튬 OFF</string>
+    <string name="ai_cos_a11y">웨이 코스튬 %s. 누르면 바뀌어요</string>
+    <string name="ai_cos_label">코스튬</string>
+    <string name="way_note_ok">지난 이동으로 %s km 모았어요!</string>
+    <string name="way_note_still">지난번엔 이동이 확인되지 않아서 거리가 안 쌓였어요</string>
+    <string name="way_note_mock">위치가 이상해서 지난 이동은 쌓지 않았어요</string>
+    <string name="way_note_perm">위치를 켜 두면 이동거리가 쌓여요</string>
+    <string name="way_ach_all_title">업적을 모두 받았어요!</string>
+    <string name="way_ach_all_body">새 업적은 업데이트로 찾아올게요</string>
+</resources>

@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/ai_bg">
 
-    <!-- ? · AI 모드 · ⚙ -->
+    <!-- ? · MYWAY 역명판(AI) · ⚙ -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
@@ -39,15 +39,12 @@
             android:src="@drawable/ic_help"
             android:tint="@android:color/white" />
 
-        <TextView
+        <com.myway.app.ui.common.StationSignView
+            android:id="@+id/waySign"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityHeading="true"
-            android:gravity="center"
-            android:text="@string/ai_title"
-            android:textAppearance="@style/Text.MyWay.Body16Bold"
-            android:textColor="@android:color/white" />
+            android:layout_height="44dp"
+            android:layout_marginHorizontal="@dimen/space_s"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/settingsButton"
@@ -288,6 +285,24 @@
                     android:layout_marginBottom="@dimen/space_s"
                     android:gravity="center_vertical"
                     android:orientation="horizontal" />
+
+                <!-- 조건 초기화: 칩 바로 아래 오른쪽. 지울 조건이 있을 때만 보임 -->
+                <TextView
+                    android:id="@+id/resetConditions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_gravity="end"
+                    android:layout_marginEnd="@dimen/space_s"
+                    android:background="?attr/selectableItemBackground"
+                    android:drawablePadding="4dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_m"
+                    android:text="@string/ai_reset_conditions"
+                    android:textAppearance="@style/Text.MyWay.Label14Bold"
+                    android:textColor="@color/ai_purple_light"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_ai_reset"
+                    app:drawableTint="@color/ai_purple_light" />
             </LinearLayout>
 
             <TextView

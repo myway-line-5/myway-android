@@ -54,6 +54,7 @@ class TripGuideFragment : Fragment(R.layout.fragment_trip_guide) {
 
         b.routePill.text = getString(R.string.trip_route, plan.origin.displayName(), plan.destination.displayName())
         b.endButton.setOnClickListener { confirmEnd() }
+        b.waySign.setOnClickListener { findNavController().navigate(R.id.to_way_room) }   // 가는 동안 웨이의 방 (내릴 때 알림 후 돌아옴)
         b.feedChip.setOnLongClickListener { demoMenu(it); true }        // 시연: 실시간 API 없이 예외 화면 보기
 
         childFragmentManager.setFragmentResultListener(TrainPickSheet.KEY, viewLifecycleOwner) { _, r -> vm.boardNext(r.getInt(TrainPickSheet.RES_WAIT)) }
@@ -102,6 +103,8 @@ class TripGuideFragment : Fragment(R.layout.fragment_trip_guide) {
         b.transferGroup.isVisible = s is TripState.Transfer
         b.warnGroup.isVisible = s is TripState.Passed || s is TripState.WrongWay
         b.arrivedGroup.isVisible = s is TripState.Arrived
+        b.wayEntry.isVisible = !vm.handsFree && (s is TripState.Waiting ||                // 핸즈프리(말로 안내)는 화면 안 보는 모드 → 숨김
+            (s is TripState.Riding && p.legs[s.leg].stops.lastIndex - s.at > 2))           // 곧 내릴 땐 숨김(Hick)
 
         // 3-4만 남색 전체 화면
         val dark = s is TripState.AlightNow

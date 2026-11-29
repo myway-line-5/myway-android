@@ -96,4 +96,7 @@
     <string name="ai_fac_detail">역 정보 보기</string>
     <string name="ai_fac_go">여기로 길찾기</string>
     <string name="ai_fac_voice">%1$s역 %2$s 위치예요. %3$s.</string>
+    <string name="ai_reset_conditions">조건 초기화</string>
+    <string name="ai_reset_done">조건을 초기화했어요. 출발·도착역은 그대로예요</string>
+    <string name="ai_reset_failed">초기화하지 못했어요. 다시 눌러 주세요</string>
 </resources>

@@ -26,6 +26,10 @@ class FakeConditionRepository(
     private val stations: StationRepository = RepositoryProvider.stationRepository()
 ) : ConditionRepository {
 
+    override suspend fun resetConditions(): Resource<Unit> { delay(300); return Resource.Success(Unit) }
+
+    override suspend fun newSearch(): Resource<Unit> = Resource.Success(Unit)
+
     override suspend fun interpret(userMessage: String, current: RouteCondition?): Resource<InterpretResult> {
         delay(1200)
         var text = userMessage.trim()

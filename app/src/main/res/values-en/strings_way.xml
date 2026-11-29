@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="way_sign_desc">MYWAY, enter Way\'s Room</string>
+    <string name="way_intro_desc">Entering Way\'s Room, tap to skip</string>
+    <string name="way_exit">Leave Way\'s Room</string>
+
+    <string name="way_room_title">WAY\'S ROOM</string>
+    <string name="way_room_desc">Way\'s Room platform. Tap Way to say hi, press and hold to move Way</string>
+    <string name="way_btn_shop">Shop</string>
+    <string name="way_btn_closet">Closet</string>
+    <string name="way_btn_game">Game</string>
+    <string name="way_btn_trophy">Trophy</string>
+    <string name="way_btn_exit">Exit</string>
+    <string name="way_board_next">Next %1$s · %2$d stops</string>
+    <string name="way_board_game">Mini game train arriving</string>
+    <string name="way_line_next">Almost at %s!</string>
+    <string name="way_line_left">Just %d more stops!</string>
+    <string name="way_soon">Coming soon!</string>
+
+    <string name="way_rail_desc">Rail link mini game. Tap tiles to rotate and connect the start to the end</string>
+    <string name="way_rail_hint">Tap a tile to rotate · link the start to the end</string>
+    <string name="way_rail_next">Next stage</string>
+    <string name="way_rail_count">Linked %1$d / %2$d   ·   Turns %3$d</string>
+    <string name="way_shop_desc">Way\'s Room shop and storage. Preview, buy and wear costumes and backgrounds</string>
+    <string name="way_shop_hold">Wallet</string>
+    <string name="way_shop_total">Total %s km</string>
+    <string name="way_km">%s km</string>
+    <string name="way_shop_tab_costume">Costume</string>
+    <string name="way_shop_tab_bg">Background</string>
+    <string name="way_shop_hint_costume">Tap a costume and Way tries it on</string>
+    <string name="way_shop_hint_bg">Tap a background to preview it above</string>
+    <string name="way_shop_hint_preview">Previewing · open full view to see it big</string>
+    <string name="way_storage_hint_bg">Tap a background you own to preview</string>
+    <string name="way_chip_now">Now · %s</string>
+    <string name="way_chip_preview">Preview · %s</string>
+    <string name="way_chip_full">Full view</string>
+    <string name="way_tag_owned">Owned</string>
+    <string name="way_tag_unlock">Total %s km</string>
+    <string name="way_badge_equipped">ON</string>
+    <string name="way_btn_select_bg">Pick a background</string>
+    <string name="way_btn_buy">Buy · %s km</string>
+    <string name="way_btn_need">Need %s km more</string>
+    <string name="way_btn_unlock">Unlocks at %s km total</string>
+    <string name="way_btn_equip">Wear</string>
+    <string name="way_btn_equipped">Wearing</string>
+    <string name="way_storage_empty">No costumes yet</string>
+    <string name="way_storage_empty_sub">Buy them with distance in the shop or earn them from trophies</string>
+    <string name="way_go_shop">Go to shop</string>
+    <string name="way_preview_close">Close</string>
+    <string name="way_preview_sub">Selected background · real size</string>
+    <string name="way_bg_base">Old platform</string>
+    <string name="way_tag_stage">Game stage %d</string>
+    <string name="way_tag_score">Game %s pts</string>
+    <string name="way_btn_unlock_stage">Unlocks at game stage %d</string>
+    <string name="way_btn_unlock_score">Unlocks at %s game points</string>
+    <string name="way_btn_select_cos">Pick a costume</string>
+    <string name="way_btn_unequip">Take off</string>
+    <string name="way_storage_hint_cos">Tap a costume you own to try it on</string>
+    <string name="way_bg_clean">Clean platform</string>
+    <string name="way_bg_sakura">Cherry blossom</string>
+    <string name="way_bg_rain">Rainy day</string>
+    <string name="way_bg_snow">Snowfall</string>
+    <string name="way_bg_ocean">Undersea</string>
+    <string name="way_bg_star">Starlight</string>
+    <string name="way_bg_sunset">Sunset</string>
+    <string name="way_bg_night">Midnight</string>
+    <string name="way_bg_gold">Golden</string>
+    <string name="way_bg_temple">Temple</string>
+    <string name="way_bg_desert">Desert</string>
+    <string name="way_bg_jungle">Jungle</string>
+    <string name="way_bg_volcano">Volcano</string>
+    <string name="way_bg_space">Space station</string>
+    <string name="way_bg_aurora">Aurora</string>
+    <string name="way_bg_halloween">Halloween</string>
+    <string name="way_bg_xmas">Christmas</string>
+    <string name="way_bg_beach">Beach</string>
+    <string name="way_bg_autumn">Autumn leaves</string>
+    <string name="way_bg_rainbow">Rainbow</string>
+    <string name="way_bg_neon">Neon city</string>
+    <string name="way_bg_palace">Palace</string>
+    <string name="way_bg_cloud">Above the clouds</string>
+    <string name="way_bg_candy">Candy land</string>
+    <string name="way_bg_library">Library</string>
+    <string name="way_bg_icecave">Ice cave</string>
+    <string name="way_bg_flower">Flower field</string>
+    <string name="way_bg_gem">Gem mine</string>
+    <!-- 코스튬 -->
+    <string name="way_cos_sprout">Sprout</string>
+    <string name="way_cos_ribbon">Red ribbon</string>
+    <string name="way_cos_bowtie">Bow tie</string>
+    <string name="way_cos_party">Party hat</string>
+    <string name="way_cos_cat_ears">Cat ears</string>
+    <string name="way_cos_bunny">Bunny ears</string>
+    <string name="way_cos_heart_glasses">Heart glasses</string>
+    <string name="way_cos_flower_crown">Flower crown</string>
+    <string name="way_cos_santa">Santa hat</string>
+    <string name="way_cos_shades">Sunglasses</string>
+    <string name="way_cos_chef">Chef hat</string>
+    <string name="way_cos_frog">Frog hat</string>
+    <string name="way_cos_cap_staff">Station cap</string>
+    <string name="way_cos_helmet">Hard hat</string>
+    <string name="way_cos_devil">Devil horns</string>
+    <string name="way_cos_ninja">Ninja band</string>
+    <string name="way_cos_muffler">Striped scarf</string>
+    <string name="way_cos_wizard">Wizard hat</string>
+    <string name="way_cos_engineer">Driver cap</string>
+    <string name="way_cos_headphones">Headphones</string>
+    <string name="way_cos_pirate">Pirate hat</string>
+    <string name="way_cos_cowboy">Cowboy hat</string>
+    <string name="way_cos_grad_cap">Grad cap</string>
+    <string name="way_cos_monocle">Monocle</string>
+    <string name="way_cos_crown">Crown</string>
+    <string name="way_cos_halo">Angel halo</string>
+    <string name="way_cos_lightning">Bolt antenna</string>
+    <string name="way_cos_viking">Viking helmet</string>
+    <string name="way_cos_space_helmet">Space helmet</string>
+    <!-- 웨이 말풍선: 표정별 (터치할 때 + 가만히 있을 때 가끔) -->
+    <string-array name="way_say_smile">
+        <item>Hi! Let\'s ride together</item>
+        <item>Where are we going?</item>
+        <item>Let\'s get there safe</item>
+        <item>No rush, take it easy</item>
+        <item>Just watching the tunnel~</item>
+    </string-array>
+    <string-array name="way_say_excited">
+        <item>I love the subway!</item>
+        <item>Where to today?</item>
+        <item>Transfers? Easy!</item>
+        <item>How about a mini game?</item>
+        <item>All aboard~!</item>
+    </string-array>
+    <string-array name="way_say_heart">
+        <item>Feels safe with MYWAY</item>
+        <item>Glad we ride together</item>
+        <item>Great job today!</item>
+    </string-array>
+    <string-array name="way_say_wink">
+        <item>I sense an empty seat!</item>
+        <item>I know the fast way~</item>
+        <item>Secret: Line 2 is my fave</item>
+    </string-array>
+    <string-array name="way_say_surprised">
+        <item>Huh? Already there?</item>
+        <item>A train just passed!</item>
+        <item>There\'s a cobweb here!</item>
+    </string-array>
+    <string-array name="way_say_sleepy">
+        <item>Sleepy… how many stops?</item>
+        <item>Can I nap a little…</item>
+        <item>Yawn~ wake me at our stop</item>
+    </string-array>
+
+    <!-- 업적 · 시연 -->
+    <string name="way_ach_total">Total distance · for trophies</string>
+    <string name="way_ach_count">%1$d / %2$d done</string>
+    <string name="way_ach_game">Game best: stage %1$d · %2$s pts</string>
+    <string name="way_ach_reward">Reward · %s</string>
+    <string name="way_ach_done">Done!</string>
+    <string name="way_demo_title">Demo buttons · for presentations</string>
+    <string name="way_demo_trip">+13.7 km</string>
+    <string name="way_demo_100">+100 km</string>
+    <string name="way_demo_all">Unlock all</string>
+    <string name="way_ach_first">First arrival</string>
+    <string name="way_ach_first_d">Follow a guide all the way once</string>
+    <string name="way_ach_marathon">Marathon</string>
+    <string name="way_ach_marathon_d">42.2 km total · one marathon</string>
+    <string name="way_ach_ten">Ten journeys</string>
+    <string name="way_ach_ten_d">137.3 km · 10 average subway trips</string>
+    <string name="way_ach_seoul">All of Seoul Metro</string>
+    <string name="way_ach_seoul_d">384.6 km · every Seoul line</string>
+    <string name="way_ach_busan">Busan round trip</string>
+    <string name="way_ach_busan_d">800 km · Seoul to Busan and back</string>
+    <string name="way_ach_hundred">A hundred journeys</string>
+    <string name="way_ach_hundred_d">1,373 km · 100 average subway trips</string>
+
+    <string name="way_ach_stage6">Track fixer</string>
+    <string name="way_ach_stage6_d">Clear game stage 6</string>
+    <string name="way_ach_stage12">Track to space</string>
+    <string name="way_ach_stage12_d">Clear game stage 12 · top level</string>
+    <string name="way_ach_score5k">Lightning hands</string>
+    <string name="way_ach_score5k_d">Game best score 5,000</string>
+    <string name="way_ach_score10k">Gem of a record</string>
+    <string name="way_ach_score10k_d">Game best score 10,000</string>
+    <string name="way_ach_tab_progress">In progress</string>
+    <string name="way_ach_tab_done">Done</string>
+    <string name="way_ach_sum">Achieved</string>
+    <string name="way_ach_claim">Claim</string>
+    <string name="way_ach_reward_bg">%d background</string>
+    <string name="way_ach_reward_cos">%d costume</string>
+    <string name="way_ach_reward_got">Reward · %s · claimed</string>
+    <string name="way_ach_pop_title">Achievement unlocked!</string>
+    <string name="way_ach_pop_reward">Reward · %s added to storage</string>
+    <string name="way_ach_ok">Got it</string>
+    <string name="way_ach_empty">No claimed achievements yet</string>
+    <string name="way_tier_bronze">Bronze</string>
+    <string name="way_tier_silver">Silver</string>
+    <string name="way_tier_gold">Gold</string>
+    <string name="way_tier_diamond">Diamond</string>
+    <string name="way_btn_go_claim">Claim in Achievements</string>
+    <string name="way_board_back">Back from the minigame</string>
+    <string name="way_rail_best_stage">Best stage</string>
+    <string name="way_rail_best_score">Best score</string>
+    <string name="way_rail_stage_v">%d</string>
+    <string name="way_rail_score_v">%s</string>
+    <string name="way_rail_quit_title">Quit the minigame?</string>
+    <string name="way_rail_quit_desc">Cleared records are saved</string>
+    <string name="way_rail_quit">Quit</string>
+    <string name="way_rail_stay">Keep playing</string>
+    <string name="trip_way_hint">Play in Way\'s room on the way · we\'ll call you</string>
+    <string name="way_leave_soon_dest">Arriving in %d stops</string>
+    <string name="way_leave_soon_transfer">Transfer in %d stops</string>
+    <string name="way_leave_station">Get off at %s</string>
+    <string name="way_leave_board">Your train is here</string>
+    <string name="way_leave_board_sub">Let us know if you boarded</string>
+    <string name="way_leave_alight">Get off now</string>
+    <string name="way_leave_alight_sub">Check the transfer guide</string>
+    <string name="way_leave_check">Check your guide</string>
+    <string name="way_leave_check_sub">Your route may have changed</string>
+    <string name="way_leave_arrived">You\'ve arrived</string>
+    <string name="way_leave_arrived_sub">Check the arrival guide</string>
+    <string name="way_leave_saved">Progress saved · back to guide in %ds</string>
+    <string name="way_leave_go">Back to guide</string>
+    <string name="way_set_sound">Sound</string>
+    <string name="way_set_music">Music</string>
+    <string name="way_set_sfx">Sound effects</string>
+    <string name="way_set_etc">Other</string>
+    <string name="way_set_vib">Vibration</string>
+    <string name="way_set_intro">Entry intro</string>
+    <string name="way_set_intro_d">Play the train ride when entering</string>
+    <string name="way_set_alert">Stop alert</string>
+    <string name="way_set_alert_d">Takes you back to the guide 2 stops early</string>
+    <string name="way_set_more">More</string>
+    <string name="way_set_app">App settings</string>
+    <string name="way_set_app_d">Alerts, text size…</string>
+    <string name="tut_way_title">Way\'s room</string>
+    <string name="tut_way_body">Tap the station sign to visit Way. Dress Way up with your distance and play a minigame</string>
+    <string name="way_help_km">Earn distance</string>
+    <string name="way_help_km_d">Finish a guided trip to bank its distance</string>
+    <string name="way_help_shop">Shop</string>
+    <string name="way_help_shop_d">Spend distance on costumes and rooms</string>
+    <string name="way_help_closet">Closet</string>
+    <string name="way_help_closet_d">Dress Way in what you own</string>
+    <string name="way_help_game">Minigame</string>
+    <string name="way_help_game_d">Connect the tracks to get Way there</string>
+    <string name="way_help_trophy">Achievements</string>
+    <string name="way_help_trophy_d">Reach goals for special rewards</string>
+    <string name="way_help_play">Play with Way</string>
+    <string name="way_help_play_d">Tap to react, hold to pick up</string>
+    <string name="way_help_trip">Play on the way</string>
+    <string name="way_help_trip_d">We alert you 2 stops before your stop</string>
+    <string name="way_help_close">Close</string>
+    <string name="ai_cos_on">Costume ON</string>
+    <string name="ai_cos_off">Costume OFF</string>
+    <string name="ai_cos_a11y">Way costume %s. Tap to switch</string>
+    <string name="ai_cos_label">Costume</string>
+    <string name="way_note_ok">You collected %s km on your last trip!</string>
+    <string name="way_note_still">Your last trip could not be confirmed, so no distance was added</string>
+    <string name="way_note_mock">Your location looked off, so the last trip was not counted</string>
+    <string name="way_note_perm">Turn on location to collect distance</string>
+    <string name="way_ach_all_title">All achievements claimed!</string>
+    <string name="way_ach_all_body">New ones are coming in a future update</string>
+</resources>

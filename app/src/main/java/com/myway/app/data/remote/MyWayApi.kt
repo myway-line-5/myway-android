@@ -8,6 +8,7 @@ import com.myway.app.data.remote.dto.StationDetailResponseDto
 import com.myway.app.data.remote.dto.StationListResponseDto
 import com.myway.app.data.remote.dto.StationResolveRequestDto
 import com.myway.app.data.remote.dto.StationResolveResponseDto
+import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -33,4 +34,12 @@ interface MyWayApi {
 
     @POST("v1/stations/resolve")
     suspend fun resolveStation(@Body request: StationResolveRequestDto): StationResolveResponseDto
-}
+
+    // 제한·선호만 지움 (출발·도착역 유지, AI 호출 없음). 응답 내용은 앱이 쓰지 않음
+    @POST("v1/conditions/reset")
+    suspend fun resetConditions(): ResponseBody
+
+    // 세션 조건 전체를 비움 (AI 모드에 새로 들어올 때)
+    @POST("v1/conditions/new-search")
+    suspend fun newSearch(): ResponseBody
+}

@@ -8,8 +8,8 @@ import com.myway.app.R
 import com.myway.app.data.local.SettingsStore
 
 /**
- * 튜토리얼 T-1~T-8 (설계서 UC-02).
- * 1~4단계는 홈, 5~8단계는 AI 모드 위에서 실제 버튼을 비추며 안내한다.
+ * 튜토리얼 T-1~T-9 (설계서 UC-02).
+ * 1~4단계는 홈, 5~9단계는 AI 모드 위에서 실제 버튼을 비추며 안내한다. 8단계 = 웨이의 방 들어가는 곳(역명판), 9단계 = 도움말.
  * 최초 실행 1회 자동 + 홈/AI의 ? 버튼으로 다시 보기.
  */
 object Tutorial {
@@ -24,10 +24,11 @@ object Tutorial {
         Step(R.string.tut_5_title, R.string.tut_5_body, R.string.tut_hint_next),
         Step(R.string.tut_6_title, R.string.tut_6_body, R.string.tut_hint_next),
         Step(R.string.tut_7_title, R.string.tut_7_body, R.string.tut_hint_next),
+        Step(R.string.tut_way_title, R.string.tut_way_body, R.string.tut_hint_next),   // 8단계: 웨이의 방 (역명판)
         Step(R.string.tut_8_title, R.string.tut_8_body, null)
     )
     val HOME = 0..3
-    val AI = 4..7
+    val AI = 4..8
 
     /** 다른 화면으로 넘어가며 이어 보여 줄 단계 */
     var pending: Int? = null
