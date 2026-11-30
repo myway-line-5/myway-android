@@ -14,6 +14,8 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
+import com.myway.app.data.remote.dto.ArrivalListResponseDto
+import com.myway.app.data.remote.dto.TrainPositionResponseDto
 
 interface MyWayApi {
 
@@ -42,4 +44,17 @@ interface MyWayApi {
     // 세션 조건 전체를 비움 (AI 모드에 새로 들어올 때)
     @POST("v1/conditions/new-search")
     suspend fun newSearch(): SessionResultDto
+    // 실시간 도착정보 (서버가 서울시 API를 대신 호출. 약 10초 캐시)
+    @GET("v1/realtime/arrivals")
+    suspend fun getArrivals(
+        @Query("station_id") stationId: String,
+        @Query("line") line: String?
+    ): ArrivalListResponseDto
+
+    // 고정한 열차의 현재 위치. line 필수
+    @GET("v1/realtime/trains/{train_no}")
+    suspend fun getTrainPosition(
+        @Path("train_no") trainNo: String,
+        @Query("line") line: String
+    ): TrainPositionResponseDto
 }

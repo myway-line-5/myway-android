@@ -18,4 +18,9 @@ object RepositoryProvider {
     // 역 정보 API(첫차·막차·시간표·편의시설) 서버 11/24 추가. 혼잡도는 서버 데이터 확보 전까지 빈 목록
     fun stationDetailRepository(): StationDetailRepository =
         if (USE_FAKE) FakeStationDetailRepository() else RealStationDetailRepository(RetrofitClient.api)
+
+
+    // 실시간 도착·열차 위치 (서버 828f695). 서울시 인증키는 서버 .env 에만 둔다
+    fun realtimeRepository(): RealtimeRepository =
+        if (USE_FAKE) FakeRealtimeRepository() else RealRealtimeRepository(RetrofitClient.api)
 }
