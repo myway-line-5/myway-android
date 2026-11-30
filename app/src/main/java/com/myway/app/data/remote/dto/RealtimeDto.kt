@@ -17,7 +17,7 @@ data class ArrivalTrainDto(
     @SerializedName("destination") val destination: String?,
     @SerializedName("arrival_seconds") val arrivalSeconds: Int?,
     @SerializedName("arrival_message") val arrivalMessage: String?,
-    @SerializedName("is_last_train") val isLastTrain: Boolean?
+    @SerializedName("is_last_train") val isLastTrain: Boolean?, @SerializedName("heading") val heading: String?
 )
 
 data class ArrivalListResponseDto(
@@ -66,7 +66,7 @@ fun ArrivalListResponseDto.toDomain() = Arrivals(
             destination = t.destination.orEmpty(),
             seconds = t.arrivalSeconds ?: 0,
             message = t.arrivalMessage.orEmpty(),
-            isLast = t.isLastTrain == true
+            isLast = t.isLastTrain == true, towards = t.heading.orEmpty()
         )
     }
 )

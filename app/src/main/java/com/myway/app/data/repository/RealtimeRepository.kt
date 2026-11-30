@@ -14,7 +14,7 @@ data class ArrivalTrain(
     val destination: String,      // 행선지
     val seconds: Int,             // 도착까지 남은 초
     val message: String,          // "2분 20초 후" 같은 안내 원문
-    val isLast: Boolean           // 막차 여부
+    val isLast: Boolean, val towards: String = ""           // 막차 여부
 )
 
 data class Arrivals(val status: LiveStatus, val errorCode: String?, val trains: List<ArrivalTrain>)
