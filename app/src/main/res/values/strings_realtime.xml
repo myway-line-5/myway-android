@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rt_title">실시간 도착</string>
+    <string name="rt_loading">불러오는 중…</string>
+    <string name="rt_unavailable">지금은 실시간 정보를 확인할 수 없어요. 시간표를 참고해 주세요.</string>
+    <string name="rt_empty">곧 도착하는 열차가 없어요</string>
+    <string name="rt_last">막차</string>
+    <string name="rt_row_format">%1$s · %2$s행</string>
+</resources>

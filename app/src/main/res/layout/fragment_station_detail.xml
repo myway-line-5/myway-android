@@ -82,7 +82,31 @@
                 android:textAppearance="@style/Text.MyWay.Label14Medium"
                 android:textColor="@color/text_secondary"
                 android:visibility="gone" />
+            <!-- 실시간 도착 (서버 실시간 API, 값이 없으면 숨김) -->
+            <LinearLayout
+                android:id="@+id/arrivalCard"
+                style="@style/Detail_Card"
+                android:visibility="gone">
 
+                <TextView
+                    style="@style/Detail_CardLabel"
+                    android:text="@string/rt_title" />
+
+                <TextView
+                    android:id="@+id/arrivalNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textAppearance="@style/Text.MyWay.Label14Medium"
+                    android:textColor="@color/text_secondary"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/arrivalRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
             <!-- 첫차 · 막차 -->
             <LinearLayout
                 android:id="@+id/firstLastCard"

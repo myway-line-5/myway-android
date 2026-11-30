@@ -20,7 +20,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import com.myway.app.R
 import com.myway.app.data.local.LocalStore
+import com.myway.app.data.repository.ArrivalTrain
 import com.myway.app.data.repository.DayType
+import com.myway.app.data.repository.LiveStatus
+import com.myway.app.data.repository.RealtimeRepository
 import com.myway.app.data.repository.RepositoryProvider
 import com.myway.app.data.repository.Resource
 import com.myway.app.data.repository.StationDetail
@@ -36,16 +39,19 @@ import com.myway.app.ui.search.StationGroupItem
 import com.myway.app.ui.common.toSaved
 import com.myway.app.ui.route.RouteSelectionViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import com.myway.app.ui.common.displayName
 import com.myway.app.ui.common.StationNames
 
 class StationDetailViewModel(
-    private val repo: StationDetailRepository = RepositoryProvider.stationDetailRepository()
+    private val repo: StationDetailRepository = RepositoryProvider.stationDetailRepository(),
+    private val realtime: RealtimeRepository = RepositoryProvider.realtimeRepository()
 ) : ViewModel() {
     sealed interface UiState {
         data object Loading : UiState
@@ -53,9 +59,19 @@ class StationDetailViewModel(
         data object Failed : UiState
     }
 
+    /** 실시간 도착 카드의 상태. 서버가 ok 가 아니면 값을 추측하지 않고 '확인 불가'만 보여 준다 */
+    sealed interface ArrivalUi {
+        data object Loading : ArrivalUi
+        data class Live(val trains: List<ArrivalTrain>) : ArrivalUi
+        data object Unavailable : ArrivalUi
+    }
+
     private val _state = MutableStateFlow<UiState>(UiState.Loading)
     val state: StateFlow<UiState> = _state.asStateFlow()
+    private val _arrivals = MutableStateFlow<ArrivalUi>(ArrivalUi.Loading)
+    val arrivals: StateFlow<ArrivalUi> = _arrivals.asStateFlow()
     private var job: Job? = null
+    private var arrivalJob: Job? = null
     var lineIndex = 0
     var day: DayType = todayType()
 
@@ -66,6 +82,19 @@ class StationDetailViewModel(
             _state.value = when (val r = repo.getDetail(station)) {
                 is Resource.Success -> UiState.Success(r.data)
                 else -> UiState.Failed
+            }
+        }
+    }
+
+    /** 실시간 도착정보 1회 조회. showLoading=true 는 노선을 바꿨을 때처럼 이전 값을 지우고 싶을 때 */
+    fun refreshArrivals(station: Station, showLoading: Boolean = false) {
+        arrivalJob?.cancel()
+        if (showLoading) _arrivals.value = ArrivalUi.Loading
+        arrivalJob = viewModelScope.launch {
+            _arrivals.value = when (val r = realtime.arrivals(station)) {
+                is Resource.Success ->
+                    if (r.data.status == LiveStatus.OK) ArrivalUi.Live(r.data.trains) else ArrivalUi.Unavailable
+                else -> ArrivalUi.Unavailable
             }
         }
     }
@@ -113,6 +142,14 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
                     }
                 }
                 launch { vm.state.collect(::render) }
+                launch { vm.arrivals.collect(::renderArrivals) }
+                // 화면이 보이는 동안만 10초마다 갱신 (서버도 10초 캐시라 더 자주 물어도 같은 값)
+                launch {
+                    while (isActive) {
+                        vm.refreshArrivals(stations[vm.lineIndex])
+                        delay(ARRIVAL_REFRESH_MS)
+                    }
+                }
             }
         }
     }
@@ -155,6 +192,7 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
                 setOnClickListener {
                     if (vm.lineIndex == i) return@setOnClickListener
                     vm.lineIndex = i; renderTabs(stations); vm.load(stations[i])
+                    vm.refreshArrivals(stations[i], showLoading = true)
                 }
                 addView(LineStyle.badge(ctx, s.line, 0, R.dimen.tab_badge, R.style.Text_MyWay_Label14Bold)
                     .apply { alpha = if (on) 1f else 0.5f })
@@ -182,6 +220,47 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
         if (ok.detail.congestion.isNotEmpty()) bindCongestion(ok.detail)
         bindFacilities(ok.detail)
         Motion.stagger(listOf(b.firstLastCard, b.timetableCard, b.congestionCard, b.facilityCard).filter { it.isVisible })
+    }
+
+    // ---------- 실시간 도착: 방면별로 가까운 순, 서버가 준 안내 문구를 그대로 ----------
+    private fun renderArrivals(s: StationDetailViewModel.ArrivalUi) {
+        val b = _b ?: return
+        val ctx = requireContext()
+        b.arrivalCard.isVisible = true
+        b.arrivalRows.removeAllViews()
+
+        fun notice(resId: Int?) {
+            b.arrivalNotice.isVisible = resId != null
+            if (resId != null) b.arrivalNotice.setText(resId)
+        }
+
+        when (s) {
+            is StationDetailViewModel.ArrivalUi.Loading -> notice(R.string.rt_loading)
+            is StationDetailViewModel.ArrivalUi.Unavailable -> notice(R.string.rt_unavailable)
+            is StationDetailViewModel.ArrivalUi.Live -> {
+                if (s.trains.isEmpty()) { notice(R.string.rt_empty); return }
+                notice(null)
+                // 초가 0인 건 '곧 도착'이 아니라 "n번째 전역" 같은 안내일 수 있어 맨 뒤로 보낸다
+                val sorted = s.trains.sortedWith(
+                    compareBy({ it.directionLabel }, { if (it.seconds <= 0) Int.MAX_VALUE else it.seconds })
+                ).take(6)
+                sorted.forEachIndexed { i, t ->
+                    var label = getString(R.string.rt_row_format, t.directionLabel, t.destination)
+                    if (t.isLast) label += " · " + getString(R.string.rt_last)
+                    val msg = t.message.ifBlank { "%d:%02d".format(t.seconds / 60, t.seconds % 60) }
+                    b.arrivalRows.addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        minimumHeight = dp(40)
+                        contentDescription = "$label, $msg"
+                        addView(text(label, R.style.Text_MyWay_Body16Bold, R.color.text_primary),
+                            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        addView(text(msg, R.style.Text_MyWay_Body16Bold, if (i == 0) R.color.brand_navy else R.color.text_secondary),
+                            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                    })
+                }
+            }
+        }
     }
 
     // ---------- 첫차 · 막차 ----------
@@ -335,5 +414,6 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
 
     companion object {
         const val ARG_LINE = "lineIndex"
+        private const val ARRIVAL_REFRESH_MS = 10_000L
     }
 }
