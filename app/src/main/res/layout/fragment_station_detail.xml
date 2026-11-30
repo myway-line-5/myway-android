@@ -106,6 +106,25 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/arrivalHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/rt_pick_hint"
+                    android:textAppearance="@style/Text.MyWay.Caption12Medium"
+                    android:textColor="@color/text_secondary"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/arrivalTrack"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textAppearance="@style/Text.MyWay.Label14Bold"
+                    android:textColor="@color/brand_navy"
+                    android:visibility="gone" />
             </LinearLayout>
             <!-- 첫차 · 막차 -->
             <LinearLayout

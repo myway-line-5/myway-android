@@ -28,6 +28,8 @@ import com.myway.app.data.repository.RepositoryProvider
 import com.myway.app.data.repository.Resource
 import com.myway.app.data.repository.StationDetail
 import com.myway.app.data.repository.StationDetailRepository
+import com.myway.app.data.repository.TrainPosition
+import com.myway.app.data.repository.TrainState
 import com.myway.app.databinding.FragmentStationDetailBinding
 import com.myway.app.domain.model.Station
 import com.myway.app.ui.common.LineStyle
@@ -66,12 +68,28 @@ class StationDetailViewModel(
         data object Unavailable : ArrivalUi
     }
 
+    /** 내가 고른(고정한) 열차의 위치 상태 */
+    sealed interface TrackUi {
+        data object None : TrackUi
+        /** position == null 이면 첫 조회 중 */
+        data class Tracking(val train: ArrivalTrain, val position: TrainPosition?) : TrackUi
+        /** 서버가 TRAIN_NOT_FOUND: 미운행·운행 종료 → 다른 열차를 다시 고르게 안내 */
+        data class Lost(val train: ArrivalTrain) : TrackUi
+        data class Unavailable(val train: ArrivalTrain) : TrackUi
+    }
+
     private val _state = MutableStateFlow<UiState>(UiState.Loading)
     val state: StateFlow<UiState> = _state.asStateFlow()
     private val _arrivals = MutableStateFlow<ArrivalUi>(ArrivalUi.Loading)
     val arrivals: StateFlow<ArrivalUi> = _arrivals.asStateFlow()
+    private val _track = MutableStateFlow<TrackUi>(TrackUi.None)
+    val track: StateFlow<TrackUi> = _track.asStateFlow()
     private var job: Job? = null
     private var arrivalJob: Job? = null
+    private var trackJob: Job? = null
+    private var picked: ArrivalTrain? = null
+    private var pickedLine = ""
+    val pickedTrainNo: String? get() = picked?.trainNo
     var lineIndex = 0
     var day: DayType = todayType()
 
@@ -99,6 +117,43 @@ class StationDetailViewModel(
         }
     }
 
+    /** 열차 고정. 이미 고정한 열차를 다시 누르면 해제 */
+    fun pickTrain(train: ArrivalTrain, lineKey: String) {
+        if (picked?.trainNo == train.trainNo) { clearTrain(); return }
+        picked = train
+        pickedLine = lineKey
+        _track.value = TrackUi.Tracking(train, null)
+        refreshTrain()
+    }
+
+    fun clearTrain() {
+        trackJob?.cancel()
+        picked = null
+        _track.value = TrackUi.None
+    }
+
+    /** 고정한 열차의 위치 1회 조회 (고정한 게 없으면 아무것도 안 함) */
+    fun refreshTrain() {
+        val train = picked ?: return
+        trackJob?.cancel()
+        trackJob = viewModelScope.launch {
+            val r = realtime.trainLocation(train.trainNo, pickedLine)
+            if (picked?.trainNo != train.trainNo) return@launch   // 그 사이 해제했거나 다른 열차를 골랐다면 버린다
+            _track.value = when (r) {
+                is Resource.Success -> {
+                    val loc = r.data
+                    val pos = loc.train
+                    when {
+                        loc.status == LiveStatus.OK && pos != null -> TrackUi.Tracking(train, pos)
+                        loc.errorCode == "TRAIN_NOT_FOUND" -> TrackUi.Lost(train)
+                        else -> TrackUi.Unavailable(train)
+                    }
+                }
+                else -> TrackUi.Unavailable(train)
+            }
+        }
+    }
+
     private fun todayType() = when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
         Calendar.SATURDAY -> DayType.SATURDAY
         Calendar.SUNDAY -> DayType.HOLIDAY
@@ -112,6 +167,7 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
     private val routeVm: RouteSelectionViewModel by activityViewModels()
     private val vm: StationDetailViewModel by viewModels()
     private var _b: FragmentStationDetailBinding? = null
+    private var lineKeys: List<String> = emptyList()      // 노선 탭 순서대로 "2"/"5"/"9"
     private val d get() = resources.displayMetrics.density
     private fun dp(v: Int) = (v * d).toInt()
 
@@ -120,6 +176,7 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
         val item = routeVm.focused.value ?: run { findNavController().popBackStack(); return }
         val stations = item.stations.filter { LineStyle.isSupported(it.line) }
         if (stations.isEmpty()) { findNavController().popBackStack(); return }
+        lineKeys = stations.map { LineStyle.key(it.line) ?: "" }
         if (savedInstanceState == null) vm.lineIndex = arguments?.getInt(ARG_LINE, 0)?.coerceIn(0, stations.lastIndex) ?: 0
 
         b.title.text = item.name.displayName()
@@ -143,10 +200,12 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
                 }
                 launch { vm.state.collect(::render) }
                 launch { vm.arrivals.collect(::renderArrivals) }
+                launch { vm.track.collect(::renderTrack) }
                 // 화면이 보이는 동안만 10초마다 갱신 (서버도 10초 캐시라 더 자주 물어도 같은 값)
                 launch {
                     while (isActive) {
                         vm.refreshArrivals(stations[vm.lineIndex])
+                        vm.refreshTrain()
                         delay(ARRIVAL_REFRESH_MS)
                     }
                 }
@@ -192,6 +251,7 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
                 setOnClickListener {
                     if (vm.lineIndex == i) return@setOnClickListener
                     vm.lineIndex = i; renderTabs(stations); vm.load(stations[i])
+                    vm.clearTrain()                                   // 다른 노선의 열차는 따라갈 수 없다
                     vm.refreshArrivals(stations[i], showLoading = true)
                 }
                 addView(LineStyle.badge(ctx, s.line, 0, R.dimen.tab_badge, R.style.Text_MyWay_Label14Bold)
@@ -222,12 +282,13 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
         Motion.stagger(listOf(b.firstLastCard, b.timetableCard, b.congestionCard, b.facilityCard).filter { it.isVisible })
     }
 
-    // ---------- 실시간 도착: 방면별로 가까운 순, 서버가 준 안내 문구를 그대로 ----------
+    // ---------- 실시간 도착: 방면별로 가까운 순, 서버가 준 안내 문구를 그대로. 줄을 누르면 그 열차를 따라간다 ----------
     private fun renderArrivals(s: StationDetailViewModel.ArrivalUi) {
         val b = _b ?: return
         val ctx = requireContext()
         b.arrivalCard.isVisible = true
         b.arrivalRows.removeAllViews()
+        b.arrivalHint.isVisible = false
 
         fun notice(resId: Int?) {
             b.arrivalNotice.isVisible = resId != null
@@ -240,20 +301,25 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
             is StationDetailViewModel.ArrivalUi.Live -> {
                 if (s.trains.isEmpty()) { notice(R.string.rt_empty); return }
                 notice(null)
+                b.arrivalHint.isVisible = vm.pickedTrainNo == null
+                val lineKey = lineKeys.getOrNull(vm.lineIndex).orEmpty()
                 // 초가 0인 건 '곧 도착'이 아니라 "n번째 전역" 같은 안내일 수 있어 맨 뒤로 보낸다
                 val sorted = s.trains.sortedWith(
                     compareBy({ it.directionLabel }, { if (it.seconds <= 0) Int.MAX_VALUE else it.seconds })
                 ).take(6)
                 sorted.forEachIndexed { i, t ->
+                    val picked = t.trainNo == vm.pickedTrainNo
                     var label = getString(R.string.rt_row_format, t.directionLabel, t.destination)
                     if (t.isLast) label += " · " + getString(R.string.rt_last)
+                    if (picked) label = "✓ $label"
                     val msg = t.message.ifBlank { "%d:%02d".format(t.seconds / 60, t.seconds % 60) }
                     b.arrivalRows.addView(LinearLayout(ctx).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = Gravity.CENTER_VERTICAL
-                        minimumHeight = dp(40)
+                        minimumHeight = dp(44)
                         contentDescription = "$label, $msg"
-                        addView(text(label, R.style.Text_MyWay_Body16Bold, R.color.text_primary),
+                        setOnClickListener { vm.pickTrain(t, lineKey) }
+                        addView(text(label, R.style.Text_MyWay_Body16Bold, if (picked) R.color.brand_navy else R.color.text_primary),
                             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                         addView(text(msg, R.style.Text_MyWay_Body16Bold, if (i == 0) R.color.brand_navy else R.color.text_secondary),
                             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -261,6 +327,33 @@ class StationDetailFragment : Fragment(R.layout.fragment_station_detail) {
                 }
             }
         }
+    }
+
+    // ---------- 고정한 열차의 현재 위치 ----------
+    private fun renderTrack(s: StationDetailViewModel.TrackUi) {
+        val b = _b ?: return
+        b.arrivalTrack.isVisible = s !is StationDetailViewModel.TrackUi.None
+        when (s) {
+            is StationDetailViewModel.TrackUi.None -> Unit
+            is StationDetailViewModel.TrackUi.Tracking -> {
+                val p = s.position
+                b.arrivalTrack.text =
+                    if (p == null) getString(R.string.rt_track_loading, s.train.trainNo)
+                    else getString(R.string.rt_track_format, s.train.trainNo, p.stationName, getString(stateText(p.state)))
+            }
+            is StationDetailViewModel.TrackUi.Lost -> b.arrivalTrack.setText(R.string.rt_track_lost)
+            is StationDetailViewModel.TrackUi.Unavailable -> b.arrivalTrack.setText(R.string.rt_track_unavailable)
+        }
+        // 고른 줄의 ✓ 표시와 안내 문구를 맞추려고 도착 목록을 다시 그린다
+        renderArrivals(vm.arrivals.value)
+    }
+
+    private fun stateText(st: TrainState) = when (st) {
+        TrainState.APPROACHING -> R.string.rt_state_approaching
+        TrainState.ARRIVED -> R.string.rt_state_arrived
+        TrainState.DEPARTED -> R.string.rt_state_departed
+        TrainState.PREV_DEPARTED -> R.string.rt_state_prev_departed
+        TrainState.UNKNOWN -> R.string.rt_state_unknown
     }
 
     // ---------- 첫차 · 막차 ----------
