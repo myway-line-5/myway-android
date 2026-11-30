@@ -37,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(SettingsFragment.nightMode(SettingsStore.string(SettingsStore.Key.THEME)))
         super.onCreate(savedInstanceState)
         LocalStore.init(this)
+        com.myway.app.data.local.WayStore.init(this)
         // 설정 > 언어 표시값: 앱에서 고른 언어 → 없으면 폰 언어 (영어면 en, 그 외 ko)
         val lang = resources.configuration.locales[0].language        // 실제로 보이는 언어
         SettingsStore.set(SettingsStore.Key.LANGUAGE, if (lang == "en") "en" else "ko")

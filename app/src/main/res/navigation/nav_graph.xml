@@ -27,6 +27,11 @@
         app:enterAnim="@anim/nav_enter" app:exitAnim="@anim/nav_exit" app:popEnterAnim="@anim/nav_pop_enter" app:popExitAnim="@anim/nav_pop_exit"
         app:destination="@id/tripGuideFragment" />
 
+    <!-- 웨이의 방: 들어갈 땐 인트로가 있으니 제자리 페이드 -->
+    <action android:id="@+id/to_way_room"
+        app:enterAnim="@anim/mode_enter" app:exitAnim="@anim/mode_exit" app:popEnterAnim="@anim/mode_enter" app:popExitAnim="@anim/mode_exit"
+        app:destination="@id/wayRoomFragment" />
+
     <action android:id="@+id/to_route_map"
         app:enterAnim="@anim/nav_enter" app:exitAnim="@anim/nav_exit" app:popEnterAnim="@anim/nav_pop_enter" app:popExitAnim="@anim/nav_pop_exit"
         app:destination="@id/routeMapFragment" />
@@ -89,4 +94,9 @@
         android:id="@+id/tripGuideFragment"
         android:name="com.myway.app.ui.trip.TripGuideFragment"
         android:label="trip" />
+
+    <fragment
+        android:id="@+id/wayRoomFragment"
+        android:name="com.myway.app.ui.way.WayRoomFragment"
+        android:label="way_room" />
 </navigation>

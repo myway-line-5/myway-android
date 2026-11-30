@@ -68,6 +68,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         b.favoritesButton.setOnClickListener { findNavController().navigate(R.id.to_favorites) }
         b.settingsButton.setOnClickListener { findNavController().navigate(R.id.to_settings) }
+        b.waySign.setOnClickListener { findNavController().navigate(R.id.to_way_room) }   // 역명판 → 웨이의 방
         b.aiButton.setOnClickListener { findNavController().navigate(R.id.to_ai_mode) }
         b.helpButton.setOnClickListener { Tutorial.fromAi = false; startTutorial(0) }
 

@@ -20,4 +20,10 @@ interface ConditionRepository {
      * 실패: AppError.UnsupportedCondition(2-9) / AiUnavailable(2-10) / Network
      */
     suspend fun interpret(userMessage: String, current: RouteCondition?): Resource<InterpretResult>
+
+    /** 제한·선호만 지움. 출발·도착역은 유지 */
+    suspend fun resetConditions(): Resource<Unit>
+
+    /** 이전 검색의 조건을 모두 버림 (AI 모드 진입 시) */
+    suspend fun newSearch(): Resource<Unit>
 }

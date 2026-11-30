@@ -32,4 +32,6 @@
     <string name="tut_7_body">Make voice, alerts, route criteria and language your own</string>
     <string name="tut_8_title">Help</string>
     <string name="tut_8_body">You can replay this guide anytime from the ? button</string>
+    <string name="perm_location_title">To collect distance,\nallow location</string>
+    <string name="perm_location_body">Distance in Way\'s room counts only when you really travel. We check once at the start and once on arrival, and never store it. Guidance works without it</string>
 </resources>

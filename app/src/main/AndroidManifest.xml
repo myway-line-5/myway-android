@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- 3-3·3-4 하차·환승 진동 알림 -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 웨이의 방 이동거리: 출발·도착 두 번만 재서 실제로 움직였는지 확인 (저장·전송 없음) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- 기능 28: 화면이 꺼져도 이동 중 안내 (포그라운드 서비스) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -56,7 +60,7 @@
         <service
             android:name=".ui.trip.GuideService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|location">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Subway ride guidance: announces upcoming stops and transfers while the screen is off" />
@@ -66,4 +70,4 @@
             android:resource="@array/preloaded_fonts" />
     </application>
 
-</manifest>
+</manifest>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="way_line">#A487FF</color>
+    <color name="way_sign_bg">#1C2040</color>
+    <color name="way_sign_pressed">#2A2F55</color>
+    <color name="way_sign_text">#FFFFFF</color>
+</resources>

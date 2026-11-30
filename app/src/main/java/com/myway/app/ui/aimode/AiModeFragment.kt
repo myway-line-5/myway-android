@@ -42,6 +42,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.myway.app.R
+import com.myway.app.ui.way.WayCostumes
+import com.myway.app.data.local.WayStore
 import com.myway.app.data.remote.NetworkMonitor
 import com.myway.app.databinding.FragmentAiModeBinding
 import com.myway.app.databinding.ItemAiPointBinding
@@ -78,6 +80,8 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
         b.helpButton.setOnClickListener { Tutorial.fromAi = true; startTutorial(Tutorial.AI.first) }
         Tutorial.consume(Tutorial.AI)?.let { step -> view.post { startTutorial(step) } }
         b.settingsButton.setOnClickListener { findNavController().navigate(R.id.to_settings) }
+        b.waySign.ai = true                                  // AI 모드: 번호 자리 'AI' + 어두운 판
+        b.waySign.setOnClickListener { findNavController().navigate(R.id.to_way_room) }
         b.backButton.setOnClickListener { stepBack() }
         // 시스템 뒤로가기도 '한 단계 뒤로' (입력 화면에서만 홈으로 나감)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
@@ -112,6 +116,7 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
         // 피그마 '캐릭터 웨이' 이미지(drawable-nodpi/ai_way.png)가 있으면 그걸, 없으면 임시 벡터
         val way = resources.getIdentifier("ai_way", "drawable", requireContext().packageName)
         if (way != 0) b.mascot.setImageResource(way)
+        setupCostume()
         startFloating()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -126,6 +131,7 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
     private fun startFloating() {
         val b = _b ?: return
         floatAnims += ObjectAnimator.ofFloat(b.mascotBox, View.TRANSLATION_Y, -dp(6).toFloat(), dp(6).toFloat()).apply {
+            addUpdateListener { cosChip?.translationY = -b.mascotBox.translationY }   // 코스튬 버튼은 둥둥 안 따라감 (누르기 쉽게)
             duration = 1200
             interpolator = android.view.animation.AccelerateDecelerateInterpolator()
             repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE
@@ -137,6 +143,107 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
             repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE
             start()
         }
+    }
+
+    // ---------- 웨이 코스튬: 웨이의 방에서 입힌 것을 매끈한 그림으로 (도트 코스튬을 그대로 다듬은 ai_cos_*) ----------
+    // 도트 48칸 코스튬 판 = 웨이 그림(252)의 약 1.657배, 같은 가운데 → 웨이 크기에 맞춰 함께 커지고 작아짐
+    private val cosLayers = arrayOfNulls<android.widget.ImageView>(4)       // 뒤 이펙트 · 뒤 · 앞 · 앞 이펙트
+    private var cosChip: View? = null                                       // 웨이 밑 '코스튬 [스위치]' 한 줄
+    private var cosSwitch: androidx.appcompat.widget.SwitchCompat? = null
+    private var cosIcon: android.widget.ImageView? = null
+    private var wayView: AiWayView? = null
+    /** 웨이가 튀고 기울 때 코스튬도 같이 (발밑 기준) */
+    private fun pose(sx: Float, sy: Float, rot: Float) {
+        val m = _b?.mascot?.layoutParams?.width ?: return
+        cosLayers.forEach { v ->
+            v ?: return@forEach
+            val l = v.layoutParams.width
+            v.pivotX = l / 2f; v.pivotY = l / 2f + m / 2f
+            v.scaleX = sx; v.scaleY = sy; v.rotation = rot
+        }
+    }
+    private fun setupCostume() {
+        val b = _b ?: return
+        val ctx = requireContext(); val box = b.mascotBox
+        fun layer() = android.widget.ImageView(ctx).apply {
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        val lp = { android.widget.FrameLayout.LayoutParams(0, 0, android.view.Gravity.CENTER) }
+        val at = box.indexOfChild(b.mascot)
+        cosLayers[1] = layer().also { box.addView(it, at, lp()) }              // 뒤 (날개·꼬리)
+        cosLayers[0] = layer().also { box.addView(it, at, lp()) }              // 뒤 이펙트 (맨 뒤)
+        // 표정·상호작용 웨이 (얼굴은 코드로 그림) — 원래 그림(mascot)은 자리만 잡고 숨김
+        wayView = AiWayView(ctx).also { w ->
+            box.addView(w, box.indexOfChild(b.mascot) + 1, android.widget.FrameLayout.LayoutParams(0, 0, android.view.Gravity.CENTER))
+            w.onPose = { sx, sy, rot -> pose(sx, sy, rot) }
+        }
+        b.mascot.visibility = View.INVISIBLE
+        cosLayers[2] = layer().also { box.addView(it, lp()) }                  // 앞
+        cosLayers[3] = layer().also { box.addView(it, lp()) }                  // 앞 이펙트
+        // 웨이 바로 밑 코스튬 켜기/끄기
+        // 밀어서 켜고 끄는 스위치 (줄 어디를 눌러도 됨 — Fitts)
+        val sw = androidx.appcompat.widget.SwitchCompat(ctx).apply {
+            isChecked = WayStore.aiCostume(); showText = false
+            val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+            thumbTintList = android.content.res.ColorStateList(states, intArrayOf(ctx.getColor(android.R.color.white), ctx.getColor(R.color.ai_text_secondary)))
+            trackTintList = android.content.res.ColorStateList(states, intArrayOf(ctx.getColor(R.color.ai_cyan), ctx.getColor(R.color.ai_surface_2)))
+            setOnCheckedChangeListener { v, on ->
+                if (on == WayStore.aiCostume()) return@setOnCheckedChangeListener
+                WayStore.setAiCostume(on); applyCostume(); v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            }
+        }
+        cosSwitch = sw
+        // 유리 같은 작은 알약: [옷걸이] 코스튬 [스위치] — 켜지면 하늘색으로 빛남 (AI 모드 강조색)
+        cosIcon = android.widget.ImageView(ctx).apply { setImageResource(R.drawable.ic_ai_hanger); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        cosChip = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(10), 0, dp(2), 0)
+            addView(cosIcon, LinearLayout.LayoutParams(dp(16), dp(16)))
+            addView(TextView(ctx).apply {
+                setText(R.string.ai_cos_label); textSize = 12f
+                setTextColor(ctx.getColor(R.color.ai_text_secondary))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(5) })
+            addView(sw, LinearLayout.LayoutParams(-2, -2))
+            setOnClickListener { sw.toggle() }
+        }
+        sw.scaleX = 0.8f; sw.scaleY = 0.8f
+        box.addView(cosChip, android.widget.FrameLayout.LayoutParams(-2, dp(30), android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(2) })
+        floatAnims += ObjectAnimator.ofFloat(cosLayers[3], View.ALPHA, 0.55f, 1f).apply {     // 앞 이펙트 반짝
+            duration = 700; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start()
+        }
+        applyCostume()
+    }
+
+    /** 입은 코스튬 반영 (웨이의 방에서 바꾸고 돌아와도) · 버튼은 처음 화면에서만 */
+    private fun applyCostume() {
+        val b = _b ?: return
+        val ctx = requireContext()
+        val cos = WayCostumes.equipped()
+        val on = cos != null && WayStore.aiCostume()
+        fun ai(res: Int?): Int = res?.let { resources.getIdentifier("ai_" + resources.getResourceEntryName(it), "drawable", ctx.packageName) } ?: 0
+        val ids = if (on) listOf(ai(cos!!.fxBack), ai(cos.back), ai(cos.front), ai(cos.fxFront)) else listOf(0, 0, 0, 0)
+        cosLayers.forEachIndexed { i, v -> v ?: return@forEachIndexed; if (ids[i] != 0) { v.setImageResource(ids[i]); v.isVisible = true } else { v.setImageDrawable(null); v.isVisible = false } }
+        // 모자처럼 머리 위를 덮으면 안테나 없는 웨이
+        wayView?.bare = on && cos!!.bare
+        cosChip?.isVisible = cos != null && vm.state.value is AiUiState.Idle
+        cosChip?.background = android.graphics.drawable.GradientDrawable().apply {          // 켜짐: 하늘색 테두리로 은은히
+            cornerRadius = dp(15).toFloat(); setColor(0x99283062.toInt())
+            setStroke(dp(1), if (on) 0x804FE3F0.toInt() else 0x22FFFFFF)
+        }
+        cosIcon?.setColorFilter(ctx.getColor(if (on) R.color.ai_cyan else R.color.ai_text_secondary))
+        cosSwitch?.apply {
+            if (isChecked != WayStore.aiCostume()) isChecked = WayStore.aiCostume()
+            contentDescription = getString(R.string.ai_cos_a11y, getString(if (on) R.string.ai_cos_on else R.string.ai_cos_off))
+        }
+        val w = b.mascot.layoutParams.width
+        if (w > 0) cosSize(w)
+    }
+    private fun cosSize(px: Int) {
+        wayView?.updateLayoutParams<ViewGroup.LayoutParams> { width = px; height = px }
+        val s = (px * COS_SCALE).toInt()
+        cosLayers.forEach { v -> v?.updateLayoutParams<ViewGroup.LayoutParams> { width = s; height = s } }
     }
 
     private val backCallback = object : androidx.activity.OnBackPressedCallback(false) {
@@ -166,6 +273,7 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
                     4 -> TutorialOverlay.Target(b.inputBox, 10f)
                     5 -> TutorialOverlay.Target(b.normalButton, -1f)
                     6 -> TutorialOverlay.Target(b.settingsButton, 10f)
+                    7 -> TutorialOverlay.Target(b.waySign, 10f)                    // 8단계: 웨이의 방 역명판
                     else -> TutorialOverlay.Target(b.helpButton, 10f)
                 }
             },
@@ -465,6 +573,16 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
         val inner = s !is AiUiState.Idle
         b.backButton.isVisible = inner          // 같은 자리(좌상단)에서 ? ↔ ← 교체
         b.helpButton.isVisible = !inner
+        cosChip?.isVisible = !inner && WayCostumes.equipped() != null              // 코스튬 버튼은 처음 화면에서만 (Hick)
+        wayView?.mood = when (s) {                                                 // 화면 상태에 맞는 표정
+            is AiUiState.Listening -> AiWayView.Face.EXCITED
+            is AiUiState.Interpreting -> AiWayView.Face.THINK
+            is AiUiState.Failed -> AiWayView.Face.SAD
+            is AiUiState.NotUnderstood, is AiUiState.Unsupported -> AiWayView.Face.FLUSTERED
+            is AiUiState.NoSpeech -> AiWayView.Face.SURPRISED
+            is AiUiState.Idle -> AiWayView.Face.NORMAL
+            else -> AiWayView.Face.SMILE
+        }
         backCallback.isEnabled = inner
 
         when (s) {
@@ -510,6 +628,12 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
                 if (s.draft.sameStation) b.subtitle.text = getString(R.string.ai_same_station, s.draft.origin?.name?.displayName().orEmpty())
                 else b.subtitle.setText(R.string.ai_confirm_sub)
                 if (s.draft.sameStation) b.subtitle.setTextColor(requireContext().getColor(R.color.ai_error_text))
+                else when (s.note) {                                   // 초기화 결과는 제목 바로 아래 한 줄로 (Proximity)
+                    ResetNote.CLEARED -> b.subtitle.setText(R.string.ai_reset_done)
+                    ResetNote.FAILED -> { b.subtitle.setText(R.string.ai_reset_failed); b.subtitle.setTextColor(requireContext().getColor(R.color.ai_error_text)) }
+                    ResetNote.NONE -> Unit
+                }
+                if (s.note != ResetNote.NONE) b.subtitle.announceForAccessibility(b.subtitle.text)
                 bindConfirm(s.draft)
                 val goAction: (() -> Unit)? = if (s.draft.ready) ({ goToResult(s) }) else null
                 buttons(R.string.ai_go to goAction, R.string.ai_edit_manually to { editManually(s.draft) })
@@ -595,6 +719,7 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
         val b = _b ?: return
         b.mascotBox.updateLayoutParams<ViewGroup.LayoutParams> { width = px * 3 / 2; height = px * 3 / 2 }
         b.mascot.updateLayoutParams<ViewGroup.LayoutParams> { width = px; height = px }
+        cosSize(px)
     }
 
     private fun buttons(primary: Pair<Int, (() -> Unit)?>?, secondary: Pair<Int, () -> Unit>?) {
@@ -642,6 +767,11 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
             })
             b.priorities.addView(chip("${i + 1}  ${label(crit)}", selected = i == 0, marginStart = 0))
         }
+
+        // 지울 조건이 있을 때만. 확인 창 없음: 역은 남고 조건은 다시 말하면 됨
+        b.resetConditions.isVisible = limits.isNotEmpty() || pr.isNotEmpty()
+        b.resetConditions.isEnabled = true
+        b.resetConditions.setOnClickListener { it.isEnabled = false; vm.resetConditions() }
     }
 
     private fun bindPoint(row: ItemAiPointBinding, slot: Slot, item: StationGroupItem?, raw: String?, d: AiDraft) {
@@ -824,9 +954,11 @@ class AiModeFragment : Fragment(R.layout.fragment_ai_mode) {
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private companion object { const val COS_SCALE = 1.657f }
 
     override fun onStart() {
         super.onStart()
+        applyCostume()                                       // 웨이의 방에서 갈아입고 왔을 수 있음
         floatAnims.forEach { if (it.isPaused) it.resume() }
         dotAnims.forEach { if (it.isPaused) it.resume() }
     }

@@ -7,6 +7,7 @@ import com.myway.app.data.repository.InterpretResult
 import com.myway.app.data.repository.RepositoryProvider
 import com.myway.app.data.repository.Resource
 import com.myway.app.domain.model.AppError
+import com.myway.app.domain.model.Constraints
 import com.myway.app.domain.model.Criterion
 import com.myway.app.domain.model.RouteCondition
 import com.myway.app.domain.model.RouteType
@@ -30,7 +31,8 @@ sealed interface AiUiState {
     data class Listening(val heard: String) : AiUiState                           // 2-3 듣는 중 (들린 말 실시간)
     data object NoSpeech : AiUiState                                              // 2-7 음성 인식 실패
     data class Interpreting(val said: String) : AiUiState                         // 2-4
-    data class Confirm(val said: String, val draft: AiDraft) : AiUiState          // 2-5
+    data class Confirm(val said: String, val draft: AiDraft,
+                       val note: ResetNote = ResetNote.NONE) : AiUiState          // 2-5 (note: 조건 초기화 결과 안내)
     data class Candidates(val said: String, val draft: AiDraft, val slot: Slot,
                           val query: String, val options: List<StationGroupItem>) : AiUiState   // 2-8
     data class Unsupported(val said: String) : AiUiState                          // 2-9
@@ -41,6 +43,9 @@ sealed interface AiUiState {
     data class FacilityAnswer(val said: String, val item: StationGroupItem, val label: Int,
                               val items: List<Facility>, val found: Boolean) : AiUiState
 }
+
+/** 조건 초기화 뒤 확인 화면에 한 번 보여 줄 안내 */
+enum class ResetNote { NONE, CLEARED, FAILED }
 
 /** 한 방향의 곧 올 열차: 노선, 방면(다음 역), 첫 열차·그다음 열차까지 남은 초 */
 data class TrainEta(val line: String, val toward: String, val seconds: Int, val nextSeconds: Int)
@@ -69,6 +74,8 @@ class AiModeViewModel(
     private var kept: AiDraft? = null
     private var job: Job? = null
     private var lastSaid = ""
+    /** 서버 세션 조건 정리(새 검색·초기화). 끝나기 전에 보낸 문장은 끝난 뒤 해석 → 늦은 응답으로 버려지지 않게 */
+    private var resetJob: Job? = viewModelScope.launch { repo.newSearch() }   // 진입 시 이전 조건 버림 (실패해도 진행)
 
     fun submit(text: String) {
         val said = text.trim()
@@ -86,6 +93,7 @@ class AiModeViewModel(
         }
         _state.value = AiUiState.Interpreting(said)
         job = viewModelScope.launch {
+            resetJob?.join()
             _state.value = when (val r = repo.interpret(said, kept?.condition)) {
                 is Resource.Success ->
                     // 출발·도착 어느 것도 못 알아들었으면 '다시 말해 주세요' (미지원 조건과 구분)
@@ -124,7 +132,22 @@ class AiModeViewModel(
     fun heard(text: String) { if (_state.value is AiUiState.Listening) _state.value = AiUiState.Listening(text) }
     fun noSpeech() { _state.value = AiUiState.NoSpeech }
 
-    fun reset() { job?.cancel(); kept = null; lastSaid = ""; _state.value = AiUiState.Idle }
+    fun reset() {
+        job?.cancel(); kept = null; lastSaid = ""; _state.value = AiUiState.Idle
+        resetJob = viewModelScope.launch { repo.newSearch() }
+    }
+
+    /** 2-5 '조건 초기화': 제한·선호만 지우고 역은 유지. AI 호출 없음 */
+    fun resetConditions() {
+        if (_state.value !is AiUiState.Confirm || resetJob?.isActive == true) return
+        resetJob = viewModelScope.launch {
+            val ok = repo.resetConditions() is Resource.Success
+            if (ok) kept = kept?.let { it.copy(condition = it.condition.copy(constraints = Constraints(), preference = null)) }
+            val cur = _state.value as? AiUiState.Confirm ?: return@launch     // 그새 다른 화면이면 화면은 그대로
+            _state.value = if (ok) AiUiState.Confirm(cur.said, kept ?: cur.draft, ResetNote.CLEARED)
+                           else cur.copy(note = ResetNote.FAILED)
+        }
+    }
 
     /** 2-8 후보 선택 */
     fun choose(item: StationGroupItem) {

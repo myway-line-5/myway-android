@@ -52,7 +52,9 @@ class GuideService : Service() {
             ?: getString(R.string.trip_ch_progress)
         ServiceCompat.startForeground(this, TripNotifier.ID_PROGRESS,
             notifier.build(title, getString(R.string.trip_ch_progress)),
-            if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
+            if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or
+                (if (TripMove.granted(this)) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0)   // 도착 위치 확인 (권한 있을 때만)
+            else 0)
         tts = TtsManager(this, if (StationNames.english) java.util.Locale.ENGLISH else java.util.Locale.KOREAN)
         scope.launch {
             combine(TripEngine.state, TripEngine.muted) { s, m -> s to m }.collect { (s, m) -> onState(s, m) }
@@ -131,8 +133,8 @@ class GuideService : Service() {
                 notifier.show(title, arrived, max, max)
                 arrivedNote = arrived to getString(g.title) + " · " + getString(g.sub)
                 // "○○에 도착했어요. 오늘 하루도 수고했어요" → 다 말하면 진행 알림 정리하고 종료 (TTS 응답 없어도 8초 뒤)
-                say(arrived + ". " + getString(g.title), muted) { stopSelf() }
-                main.postDelayed({ stopSelf() }, 8_000)
+                say(arrived + ". " + getString(g.title), muted) { TripMove.whenDone { stopSelf() } }
+                main.postDelayed({ TripMove.whenDone { stopSelf() } }, 8_000)       // 도착 위치 확인이 끝날 때까지 (최대 10분)
             }
         }
     }

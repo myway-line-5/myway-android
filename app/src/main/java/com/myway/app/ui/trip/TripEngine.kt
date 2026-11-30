@@ -54,6 +54,7 @@ object TripEngine {
     @Volatile var hold = false
     var running = false; private set
     private var startedAt: LocalTime = LocalTime.now()
+    private var startedMs = 0L                         // 실제 걸린 시간(꼼수 방지)용
     private var firstWait = 0
 
     /** TripSession(결과 화면에서 넘긴 값)으로 새 안내 시작 */
@@ -62,6 +63,8 @@ object TripEngine {
         plan = TripSession.plan ?: return
         handsFree = TripSession.voiceStart
         startedAt = LocalTime.now()
+        startedMs = android.os.SystemClock.elapsedRealtime()
+        TripMove.begin()                                   // 웨이의 방 재화: 출발 위치 (실제로 움직였나 확인용)
         hold = false
         val wait = TripSession.firstWaitSeconds
         firstWait = wait
@@ -175,6 +178,11 @@ object TripEngine {
     private fun arrived(p: TripPlan): TripState.Arrived {
         // 예정 = 안내 시작 + 첫 열차 기다림 + 이동 시간. 실제 도착은 열차 위치 API가 붙기 전까지 예정과 같게(정시)
         val planned = startedAt.plusSeconds((firstWait + p.totalSeconds).toLong())
+        // 웨이의 방 재화: 실제로 움직였는지(출발·도착 위치) 확인한 뒤 경로 거리 적립 (너무 빨리 끝나면 WayStore가 거름)
+        TripSession.route?.let { r ->
+            TripMove.arrive(r.totalMeters, firstWait + p.totalSeconds,
+                (android.os.SystemClock.elapsedRealtime() - startedMs) / 1000)
+        }
         return TripState.Arrived(planned, planned)
     }
 

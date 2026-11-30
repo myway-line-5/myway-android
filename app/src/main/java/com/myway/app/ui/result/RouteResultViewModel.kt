@@ -39,6 +39,8 @@ class RouteResultViewModel(
     private val repo: RouteRepository = RepositoryProvider.routeRepository()
 ) : ViewModel() {
 
+    private val conditionRepo = RepositoryProvider.conditionRepository()
+
     private val _state = MutableStateFlow<RouteResultUiState>(RouteResultUiState.Loading)
     val state: StateFlow<RouteResultUiState> = _state.asStateFlow()
 
@@ -71,6 +73,9 @@ class RouteResultViewModel(
                 } else RouteResultUiState.Error(AppError.Network)
                 return@launch
             }
+
+            // 일반 검색에 AI 모드가 서버 세션에 남긴 제한(예: 40분 이내)이 섞이지 않게 먼저 비운다. 실패해도 탐색은 진행
+            conditionRepo.newSearch()
 
             val condition = RouteCondition(
                 origin = o.toSlot(), destination = d.toSlot(),
