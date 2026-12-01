@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rt_title">Live arrivals</string>
+    <string name="rt_loading">Loading…</string>
+    <string name="rt_unavailable">Live info is unavailable right now. Please check the timetable.</string>
+    <string name="rt_empty">No trains arriving soon</string>
+    <string name="rt_last">Last train</string>
+    <string name="rt_row_format">%1$s · to %2$s</string>
+    <string name="rt_pick_hint">Tap a train to follow its position</string>
+    <string name="rt_track_loading">Checking position of train %1$s…</string>
+    <string name="rt_track_format">Your train %1$s · %2$s %3$s</string>
+    <string name="rt_track_lost">This train is not in the live data now. Please pick another one.</string>
+    <string name="rt_track_unavailable">Train position is unavailable</string>
+    <string name="rt_state_approaching">approaching</string>
+    <string name="rt_state_arrived">arrived</string>
+    <string name="rt_state_departed">departed</string>
+    <string name="rt_state_prev_departed">left previous station</string>
+    <string name="rt_state_unknown">checking</string>
+</resources>

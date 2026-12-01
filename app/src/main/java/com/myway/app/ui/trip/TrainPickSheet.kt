@@ -14,19 +14,27 @@ import androidx.fragment.app.setFragmentResult
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import androidx.lifecycle.lifecycleScope
 import com.myway.app.R
+import com.myway.app.data.repository.LiveStatus
+import com.myway.app.data.repository.RepositoryProvider
+import com.myway.app.data.repository.Resource
 import com.myway.app.databinding.SheetTrainPickBinding
 import com.myway.app.ui.common.LineStyle
 import com.myway.app.ui.common.displayName
+import kotlinx.coroutines.launch
 
 /**
  * Figma 3-1 열차 선택 팝업 (껍데기)
- * 실시간 도착 API 전이라 곧 올 열차 3대를 가짜로 보여 준다. 고르면 [KEY] 결과를 보냄.
+ * 진짜 서버(USE_FAKE=false)면 승차역 실시간 도착 목록(이 구간 방향 열차)을, 아니면 가짜 3대를 보여 준다.
+ * 고르면 [KEY] 결과를 보냄 (남은 초 [RES_WAIT], 열차 번호 [RES_TRAIN]).
  */
 class TrainPickSheet : BottomSheetDialogFragment() {
 
     private var _b: SheetTrainPickBinding? = null
     private var picked = 0
+    private var trains = IntArray(0)              // 보여 주는 열차들의 남은 초
+    private var nos: List<String> = emptyList()    // 열차 번호 (실시간일 때만)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         SheetTrainPickBinding.inflate(inflater, container, false).also { _b = it }.root
@@ -38,9 +46,38 @@ class TrainPickSheet : BottomSheetDialogFragment() {
         val leg = plan.legs.getOrNull(legIdx) ?: return dismiss()
         b.pickSub.text = getString(R.string.trip_pick_sub, leg.board.name.displayName(), leg.line, leg.toward.displayName())
         b.closeButton.setOnClickListener { dismiss() }
+        b.confirmButton.setOnClickListener {
+            if (trains.isEmpty()) return@setOnClickListener
+            setFragmentResult(KEY, bundleOf(
+                RES_LEG to legIdx,
+                RES_WAIT to trains[picked],
+                RES_TRAIN to nos.getOrElse(picked) { "" }))        // 열차 번호 (가짜 목록이면 빈 글자)
+            dismiss()
+        }
 
-        // 가짜 도착 예정 열차 (초): 가장 빠른 열차가 기본 선택. 1초마다 줄어듦
-        val trains = TRAINS.copyOf()
+        // 시연(USE_FAKE=true): 가짜 도착 목록 그대로
+        if (RepositoryProvider.USE_FAKE) { showTrains(plan, legIdx, leg, TRAINS.toList(), emptyList()); return }
+
+        // 진짜 서버: 승차역 도착 목록 중 이 구간 방향의 열차만 (가까운 순 3대). 못 받으면 가짜 목록으로
+        b.confirmButton.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val res = RepositoryProvider.realtimeRepository().arrivals(leg.board)
+            val list = (res as? Resource.Success)?.data
+                ?.takeIf { it.status == LiveStatus.OK }?.trains.orEmpty()
+                .filter { it.seconds > 0 }.towardLeg(leg).sortedBy { it.seconds }.take(3)
+            if (_b == null) return@launch
+            if (list.isEmpty()) showTrains(plan, legIdx, leg, TRAINS.toList(), emptyList())
+            else showTrains(plan, legIdx, leg, list.map { it.seconds }, list.map { it.trainNo })
+        }
+    }
+
+    /** 도착 예정 열차 목록 그리기 (초): 가장 빠른 열차가 기본 선택. 1초마다 줄어듦 */
+    private fun showTrains(plan: TripPlan, legIdx: Int, leg: TripLeg, secs: List<Int>, trainNos: List<String>) {
+        val b = _b ?: return
+        trains = secs.toIntArray()
+        nos = trainNos
+        picked = 0
+        b.trainList.removeAllViews()
         // 열차마다 목적지 도착 시각 = 지금 + 이 열차 기다림 + 타고 난 뒤 남은 시간 → 늦은 열차는 도착도 늦음을 고르기 전에 보여 줌
         val now = java.time.LocalTime.now()
         val rest = plan.restSeconds(legIdx).toLong()
@@ -48,6 +85,7 @@ class TrainPickSheet : BottomSheetDialogFragment() {
             row(leg, i, sec, getString(R.string.trip_train_arrive, plan.destination.displayName(),
                 com.myway.app.ui.result.Timeline.clock(now.plusSeconds(sec + rest))))
         }
+        countdown?.let { b.root.removeCallbacks(it) }
         countdown = object : Runnable {
             override fun run() {
                 val bb = _b ?: return
@@ -66,11 +104,7 @@ class TrainPickSheet : BottomSheetDialogFragment() {
         }
         rows.forEachIndexed { i, r -> r.setOnClickListener { select(i) } }
         select(0)
-
-        b.confirmButton.setOnClickListener {
-            setFragmentResult(KEY, bundleOf(RES_LEG to requireArguments().getInt(ARG_LEG), RES_WAIT to trains[picked]))
-            dismiss()
-        }
+        b.confirmButton.isEnabled = true
     }
 
     private fun row(leg: TripLeg, i: Int, sec: Int, arrive: String): LinearLayout {
@@ -163,6 +197,7 @@ class TrainPickSheet : BottomSheetDialogFragment() {
         const val KEY = "train_pick"
         const val RES_LEG = "leg"
         const val RES_WAIT = "wait"
+        const val RES_TRAIN = "train"
         private const val TAG_ETA = "eta"
         /** 곧 올 열차 3대 (초). 첫 열차 = 결과 화면 출발 시각·말로 시작할 때 타는 열차 */
         val TRAINS = intArrayOf(TripEngine.FIRST_TRAIN, 524, 720)

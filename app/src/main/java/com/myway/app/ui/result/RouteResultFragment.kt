@@ -103,6 +103,7 @@ class RouteResultFragment : Fragment(R.layout.fragment_route_result) {
         // 3-1에서 탑승 확인 → 이동 중 안내
         childFragmentManager.setFragmentResultListener(com.myway.app.ui.trip.TrainPickSheet.KEY, viewLifecycleOwner) { _, r ->
             com.myway.app.ui.trip.TripSession.firstWaitSeconds = r.getInt(com.myway.app.ui.trip.TrainPickSheet.RES_WAIT)
+            com.myway.app.ui.trip.TripSession.firstTrainNo = r.getString(com.myway.app.ui.trip.TrainPickSheet.RES_TRAIN)?.takeIf { it.isNotBlank() }
             findNavController().navigate(R.id.to_trip)
         }
 
@@ -272,6 +273,7 @@ class RouteResultFragment : Fragment(R.layout.fragment_route_result) {
         com.myway.app.ui.trip.TripSession.voiceStart = voiceStart
         if (voiceStart) {
             com.myway.app.ui.trip.TripSession.firstWaitSeconds = com.myway.app.ui.trip.TripViewModel.FIRST_TRAIN
+            com.myway.app.ui.trip.TripSession.firstTrainNo = null
             findNavController().navigate(R.id.to_trip); return
         }
         if (childFragmentManager.findFragmentByTag(com.myway.app.ui.trip.TrainPickSheet.TAG) == null)

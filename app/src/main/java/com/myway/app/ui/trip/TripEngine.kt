@@ -1,5 +1,11 @@
 package com.myway.app.ui.trip
 
+import com.myway.app.data.repository.LiveStatus
+import com.myway.app.data.repository.RealtimeRepository
+import com.myway.app.data.repository.RepositoryProvider
+import com.myway.app.data.repository.Resource
+import com.myway.app.data.repository.TrainState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,14 +40,14 @@ sealed interface TripState {
 }
 
 /**
- * 이동 중 안내 (Phase 2 · 껍데기)
- * 실시간 열차 위치 API가 나오기 전이라, 몇 초마다 한 역씩 가는 가짜 열차로 흐름을 보여 준다.
- * 서버가 생기면 tick() 대신 위치 응답으로 at 을 갱신하면 된다.
- */
-/**
  * 이동 중 안내의 '진짜 상태'. 화면(Fragment/ViewModel)과 따로 살아 있어서
  * 화면이 꺼지거나 지도를 보는 동안에도 GuideService(포그라운드)가 이 상태로 안내를 이어 간다.
- * 실시간 API 전이라 가짜 열차로 움직임 (서버 오면 run() 의 tick 을 위치 응답으로 교체).
+ *
+ * 열차 위치: 서버 실시간 API(USE_FAKE=false)로 10초마다 받아 at 을 갱신한다.
+ * 열차 선택 팝업에서 고른 열차(없으면 이 방향에서 가장 빨리 오는 열차)를 따라가고,
+ * 기다림 시간도 그 열차의 진짜 도착 시간(1배속)으로 맞춘다.
+ * 못 받으면(unavailable / 열차 없음 / 네트워크) 가짜 열차(tick)로 '추정' 안내를 이어 간다.
+ * USE_FAKE=true(시연)면 실시간 부분은 꺼지고 예전처럼 가짜 열차만 움직인다.
  */
 object TripEngine {
 
@@ -54,8 +60,16 @@ object TripEngine {
     @Volatile var hold = false
     var running = false; private set
     private var startedAt: LocalTime = LocalTime.now()
-    private var startedMs = 0L                         // 실제 걸린 시간(꼼수 방지)용
+    private var startedMs = 0L                         // 실제 걸린 시간(꼼수 방지) 용
     private var firstWait = 0
+
+    // ---- 실시간 열차 따라가기 ----
+    private var liveJob: Job? = null
+    private var trainNo: String? = null                // 따라가는 열차 번호
+    private var trainLeg = -1                          // 그 열차를 잡은 구간
+    private var tracking = false                       // true 면 진짜 위치로 움직이는 중 → 가짜 열차 멈춤
+    private var waitSpeed = SPEEDUP                    // 기다림 카운트다운 배속 (진짜 열차를 잡으면 1배속)
+    private var liveArrived = false                    // 진짜 위치로 마지막 역에 도착했나 (실제 도착 시각용)
 
     /** TripSession(결과 화면에서 넘긴 값)으로 새 안내 시작 */
     fun start() {
@@ -73,13 +87,21 @@ object TripEngine {
         _feed.value = Feed.LIVE
         _canUndo.value = false
         _muted.value = false
+        waitSpeed = SPEEDUP
+        // 팝업에서 고른 열차 번호가 있으면 그 열차를 처음부터 따라감 (실시간 모드만)
+        val picked = TripSession.firstTrainNo?.takeIf { it.isNotBlank() && !RepositoryProvider.USE_FAKE }
+        TripSession.firstTrainNo = null
+        if (picked != null) { trainNo = picked; trainLeg = 0; tracking = true; waitSpeed = 1 }
         _state.value = if (wait > 0) TripState.Waiting(0, wait) else TripState.Riding(0, 0)
         running = true
         run()
+        live()
     }
 
     fun stop() {
         ticker?.cancel(); ticker = null
+        liveJob?.cancel(); liveJob = null
+        trainNo = null; trainLeg = -1; tracking = false; waitSpeed = SPEEDUP; liveArrived = false
         running = false
     }
 
@@ -131,11 +153,11 @@ object TripEngine {
                 val moving = _state.value.let { it is TripState.Waiting || it is TripState.BoardCheck || it is TripState.Riding }
                 delay(if (moving) FRAME_MS else IDLE_MS)
                 if (!moving) continue
-                // 열차 기다리는 중: 시연 배속으로 줄어들다 0이 되면 탑승 → 안내 시작
+                // 열차 기다리는 중: 줄어들다 0이 되면 탑승 → 안내 시작 (시연 10배속 / 진짜 열차를 잡았으면 1배속)
                 (_state.value as? TripState.Waiting)?.let { w ->
                     if (w != waiting) { waiting = w; waited = 0 }
                     if (!hold) waited += FRAME_MS
-                    val left = w.seconds - (waited * SPEEDUP / 1000).toInt()
+                    val left = w.seconds - (waited * waitSpeed / 1000).toInt()
                     _waitLeft.value = left.coerceAtLeast(0)
                     if (left <= 0) _state.value = TripState.BoardCheck(w.leg)
                     continue
@@ -157,10 +179,105 @@ object TripEngine {
                 elapsed += FRAME_MS
                 val d = hopMs(s)
                 _pos.value = s.at + (elapsed.toFloat() / d).coerceAtMost(1f)
-                if (elapsed >= d + ARRIVE_PAUSE_MS) tick()             // 막대가 다 찬 걸 잠깐 보여 준 뒤 다음 역
+                // 막대가 다 찬 걸 잠깐 보여 준 뒤 다음 역. 진짜 위치를 따라가는 중이면 가짜 열차는 쉼
+                if (elapsed >= d + ARRIVE_PAUSE_MS && !tracking) tick()
             }
         }
     }
+
+    // ================= 실시간 열차 위치 (서버 API) =================
+
+    /** 10초마다 서버에 물어봄. 시연(USE_FAKE=true)이면 켜지 않음 */
+    private fun live() {
+        liveJob?.cancel()
+        if (RepositoryProvider.USE_FAKE) return
+        val repo = RepositoryProvider.realtimeRepository()
+        liveJob = scope.launch {
+            while (_state.value !is TripState.Arrived) {                // 도착하면 더 묻지 않음 (호출량·배터리)
+                if (!hold) {
+                    try { pollLive(repo) }
+                    catch (e: CancellationException) { throw e }          // 안내 종료·재시작으로 취소된 건 오류가 아님 (새 안내를 '오프라인'으로 덮지 않게)
+                    catch (e: Exception) { _feed.value = Feed.OFFLINE; tracking = false }
+                }
+                delay(LIVE_MS)
+            }
+        }
+    }
+
+    private suspend fun pollLive(repo: RealtimeRepository) {
+        val p = plan ?: return
+        when (val s = _state.value) {
+            is TripState.Waiting -> catchTrain(repo, p, s.leg)
+            is TripState.BoardCheck -> catchTrain(repo, p, s.leg)
+            is TripState.Riding -> followTrain(repo, p, s)
+            else -> tracking = false
+        }
+    }
+
+    /** 기다리는 동안: 고른 열차가 없으면 이 방향에서 가장 빨리 오는 열차를 '내 열차'로 잡고, 기다림을 그 열차의 진짜 도착 시간으로 맞춤 */
+    private suspend fun catchTrain(repo: RealtimeRepository, p: TripPlan, leg: Int) {
+        if (trainNo != null && trainLeg == leg) return              // 이미 잡음 (팝업에서 골랐거나 앞서 잡음)
+        when (val r = repo.arrivals(p.legs[leg].board)) {
+            is Resource.Failure -> _feed.value = Feed.OFFLINE
+            is Resource.Success -> {
+                if (r.data.status != LiveStatus.OK) { _feed.value = Feed.DELAYED; return }
+                val best = r.data.trains.filter { it.seconds > 0 }.towardLeg(p.legs[leg]).minByOrNull { it.seconds }
+                if (best == null) { _feed.value = Feed.DELAYED; return }
+                trainNo = best.trainNo; trainLeg = leg; tracking = true
+                _feed.value = Feed.LIVE
+                // 기다림 = 진짜 도착까지 남은 시간, 1배속 (기다리는 중일 때만)
+                val w = _state.value as? TripState.Waiting
+                if (w != null && w.leg == leg) {
+                    waitSpeed = 1
+                    // 첫 구간이면 예정 도착 시각·적립 기준 시간도 진짜 기다림으로 맞춤 (지금까지 기다린 시간 + 남은 시간)
+                    if (leg == 0) firstWait = ((android.os.SystemClock.elapsedRealtime() - startedMs) / 1000).toInt() + best.seconds
+                    _waitLeft.value = best.seconds
+                    _state.value = TripState.Waiting(leg, best.seconds)
+                }
+            }
+        }
+    }
+
+    /** 타고 가는 동안: 그 열차가 지금 어느 역인지 받아 at 을 맞춤 */
+    private suspend fun followTrain(repo: RealtimeRepository, p: TripPlan, s: TripState.Riding) {
+        val no = trainNo
+        if (no == null || trainLeg != s.leg) { tracking = false; _feed.value = Feed.DELAYED; return }   // 못 잡았음 → 추정
+        val leg = p.legs[s.leg]
+        when (val r = repo.trainLocation(no, leg.line)) {
+            is Resource.Failure -> { tracking = false; _feed.value = Feed.OFFLINE }
+            is Resource.Success -> {
+                val train = r.data.train
+                if (r.data.status != LiveStatus.OK || train == null) {      // unavailable / TRAIN_NOT_FOUND 등
+                    tracking = false; _feed.value = Feed.DELAYED
+                    if (r.data.errorCode == "TRAIN_NOT_FOUND") trainNo = null
+                    return
+                }
+                val idx = leg.stops.indexOfFirst { sameStation(it.name, train.stationName) }
+                if (idx < 0 && s.at == 0) return                            // 아직 승차역 전: 그 자리에서 기다림
+                if (idx < 0) { tracking = false; _feed.value = Feed.DELAYED; return }   // 이 구간 밖 (다른 방향 열차 등)
+                // 역에 '들어오는 중'이면 아직 앞 역
+                val eff = when (train.state) {
+                    TrainState.APPROACHING, TrainState.PREV_DEPARTED -> idx - 1
+                    else -> idx
+                }.coerceAtLeast(0)
+                tracking = true; _feed.value = Feed.LIVE
+                val cur = _state.value as? TripState.Riding ?: return       // 기다리는 사이 상태가 바뀜
+                if (cur.leg != s.leg || eff <= cur.at) return               // 뒤로는 안 감 (막대가 되감기지 않게)
+                _state.value = if (eff >= leg.stops.lastIndex) {
+                    if (cur.leg == p.legs.lastIndex) liveArrived = true     // 진짜 위치로 도착 → 실제 도착 시각 = 지금
+                    endOfLeg(p, cur)
+                } else cur.copy(at = eff)
+            }
+        }
+    }
+
+    private fun sameStation(a: String, b: String) = a.removeSuffix("역").trim() == b.removeSuffix("역").trim()
+
+    /** 구간 끝(하차역) 도착: 마지막 구간이면 도착, 아니면 '지금 내리세요' */
+    private fun endOfLeg(p: TripPlan, s: TripState.Riding): TripState =
+        if (s.leg == p.legs.lastIndex) arrived(p) else TripState.AlightNow(s.leg)
+
+    // ======================================================================
 
     /** 가짜 열차 한 역 이동 */
     private fun tick() {
@@ -170,28 +287,31 @@ object TripEngine {
         val next = s.at + 1
         _state.value = when {
             next < leg.stops.lastIndex -> s.copy(at = next)
-            s.leg == p.legs.lastIndex -> arrived(p)
-            else -> TripState.AlightNow(s.leg)
+            else -> endOfLeg(p, s)
         }
     }
 
     private fun arrived(p: TripPlan): TripState.Arrived {
-        // 예정 = 안내 시작 + 첫 열차 기다림 + 이동 시간. 실제 도착은 열차 위치 API가 붙기 전까지 예정과 같게(정시)
+        // 예정 = 안내 시작 + 첫 열차 기다림 + 이동 시간. 실제 도착 = 진짜 위치로 도착했으면 지금, 아니면(추정·시연) 예정과 같게(정시)
         val planned = startedAt.plusSeconds((firstWait + p.totalSeconds).toLong())
+        val actual = if (liveArrived) LocalTime.now() else planned
+        liveArrived = false
         // 웨이의 방 재화: 실제로 움직였는지(출발·도착 위치) 확인한 뒤 경로 거리 적립 (너무 빨리 끝나면 WayStore가 거름)
         TripSession.route?.let { r ->
             TripMove.arrive(r.totalMeters, firstWait + p.totalSeconds,
                 (android.os.SystemClock.elapsedRealtime() - startedMs) / 1000)
         }
-        return TripState.Arrived(planned, planned)
+        return TripState.Arrived(planned, actual)
     }
 
     fun showTransfer() { (_state.value as? TripState.AlightNow)?.let { _state.value = TripState.Transfer(it.leg) } }
 
-    /** 3-1에서 다음 구간 열차를 고름 → 탑승 */
-    /** 다음 구간 열차를 고름 → 그 열차를 기다림 */
-    fun boardNext(waitSeconds: Int) {
+    /** 다음 구간 열차를 고름 → 그 열차를 기다림. train = 팝업에서 고른 열차 번호 (없으면 이 방향에서 가장 빨리 오는 열차를 잡음) */
+    fun boardNext(waitSeconds: Int, train: String? = null) {
         val t = _state.value as? TripState.Transfer ?: return
+        val picked = train?.takeIf { it.isNotBlank() && !RepositoryProvider.USE_FAKE }
+        if (picked != null) { trainNo = picked; trainLeg = t.leg + 1; tracking = true; waitSpeed = 1 }
+        else { trainNo = null; tracking = false; waitSpeed = SPEEDUP }
         _waitLeft.value = waitSeconds
         _state.value = TripState.Waiting(t.leg + 1, waitSeconds)
     }
@@ -227,6 +347,7 @@ object TripEngine {
             else -> return
         }
         _canUndo.value = false
+        trainNo = null; tracking = false; waitSpeed = SPEEDUP   // 놓친 열차는 버리고 다음 열차를 다시 잡음
         _waitLeft.value = NEXT_TRAIN_GAP
         _state.value = TripState.Waiting(leg, NEXT_TRAIN_GAP)
     }
@@ -234,11 +355,12 @@ object TripEngine {
     /** '다음 열차': 다른 열차를 탔음 → 이 구간 처음부터 다시 (가짜 열차 기준) */
     fun restartLeg() {
         val leg = when (val s = _state.value) { is TripState.Riding -> s.leg; is TripState.Waiting -> s.leg; is TripState.BoardCheck -> s.leg; else -> return }
+        trainNo = null; tracking = false; waitSpeed = SPEEDUP
         _waitLeft.value = NEXT_TRAIN_GAP
         _state.value = TripState.Waiting(leg, NEXT_TRAIN_GAP)
     }
 
-    // ---- 시연용 (상단 칩 길게 누르기) : 실시간 API가 없어 예외 화면을 직접 띄워 봄 ----
+    // ---- 시연용 (상단 칩 길게 누르기) : 예외 화면을 직접 띄워 봄 ----
     fun demoPassed() { legNow()?.let { _state.value = TripState.Passed(it) } }
     fun demoWrongWay() { legNow()?.let { _state.value = TripState.WrongWay(it) } }
     fun demoFeed(f: Feed) { _feed.value = f }
@@ -250,12 +372,13 @@ object TripEngine {
     }
 
     // ---- 시연 값 ----
-        const val BOARD_ASK_MS = 10_000L       // '타셨어요?' 대답 기다림
-        const val UNDO_MS = 60_000L            // 대답 없이 시작한 뒤 [못 탔어요] 가능 시간
-        const val NEXT_TRAIN_GAP = 331          // '다음 열차' = 약 5분 뒤 (가짜)
-        const val FIRST_TRAIN = 193             // 말로 시작할 때 가장 먼저 오는 열차 (가짜)
-        const val SPEEDUP = 10            // 시연: 실제보다 10배 빠르게 (2분 구간 → 12초)
-        private const val FRAME_MS = 33L
-        private const val IDLE_MS = 250L
-        private const val ARRIVE_PAUSE_MS = 400L
+    const val BOARD_ASK_MS = 10_000L       // '타셨어요?' 대답 기다림
+    const val UNDO_MS = 60_000L            // 대답 없이 시작한 뒤 [못 탔어요] 가능 시간
+    const val NEXT_TRAIN_GAP = 331          // '다음 열차' = 약 5분 뒤 (가짜)
+    const val FIRST_TRAIN = 193             // 말로 시작할 때 가장 먼저 오는 열차 (가짜)
+    const val SPEEDUP = 10            // 시연: 실제보다 10배 빠르게 (2분 구간 → 12초)
+    private const val FRAME_MS = 33L
+    private const val IDLE_MS = 250L
+    private const val ARRIVE_PAUSE_MS = 400L
+    private const val LIVE_MS = 10_000L        // 서버에 열차 위치 묻는 간격 (하루 1,000회 한도 고려)
 }

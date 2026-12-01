@@ -61,6 +61,7 @@ object TripSession {
     var route: com.myway.app.domain.model.RouteResult? = null
     /** 고른 열차가 승차역에 오기까지 남은 시간(초). 이만큼 기다렸다가 안내 시작 */
     var firstWaitSeconds: Int = 0
+    var firstTrainNo: String? = null
     /** 말로 "시작"해서 들어옴 → 안내 화면에서 탈 열차를 말로 알려 줌 */
     var voiceStart = false
 }

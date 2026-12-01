@@ -27,7 +27,7 @@ class TripViewModel : ViewModel() {
     val canUndo = TripEngine.canUndo
 
     fun showTransfer() = TripEngine.showTransfer()
-    fun boardNext(waitSeconds: Int) = TripEngine.boardNext(waitSeconds)
+    fun boardNext(waitSeconds: Int, train: String? = null) = TripEngine.boardNext(waitSeconds, train)
     fun acceptReroute() = TripEngine.acceptReroute()
     fun keepGoing() = TripEngine.keepGoing()
     fun toggleMute() = TripEngine.toggleMute()
