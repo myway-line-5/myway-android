@@ -1,6 +1,9 @@
 package com.myway.app.ui.result
 
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.View
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -361,7 +364,7 @@ class RouteResultFragment : Fragment(R.layout.fragment_route_result) {
                     getString(R.string.result_pref_label, pr.joinToString(" → ") { label(it) })
                 else if (sameAsFastest(state, type)) getString(R.string.result_same_label)
                 else getString(R.string.result_duration_label)
-                b.totalTime.text = Timeline.duration(ctx, route.totalSeconds)
+                b.totalTime.text = bigNumbers(Timeline.duration(ctx, route.totalSeconds))
                 b.transfers.text = getString(R.string.result_transfers, route.transferCount)
                 // 서버가 요금을 아직 안 주면(0) '0원' 대신 확인 중으로
                 b.fare.text = if (route.totalFareKrw > 0) Timeline.fare(ctx, route.totalFareKrw)
@@ -421,4 +424,15 @@ class RouteResultFragment : Fragment(R.layout.fragment_route_result) {
         super.onDestroyView()
     }
 
+
+    /** 숫자는 크게, 단위(시간·분)는 작게: "1시간 6분"도 한 줄에 들어가고 숫자가 먼저 읽힘 */
+    private fun bigNumbers(s: String): CharSequence = SpannableString(s).apply {
+        var i = 0
+        while (i < length) {
+            if (this[i].isDigit()) { i++; continue }
+            val start = i
+            while (i < length && !this[i].isDigit()) i++
+            setSpan(RelativeSizeSpan(0.55f), start, i, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
 }
