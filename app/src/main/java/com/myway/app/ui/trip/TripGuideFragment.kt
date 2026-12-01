@@ -57,7 +57,7 @@ class TripGuideFragment : Fragment(R.layout.fragment_trip_guide) {
         b.waySign.setOnClickListener { findNavController().navigate(R.id.to_way_room) }   // 가는 동안 웨이의 방 (내릴 때 알림 후 돌아옴)
         b.feedChip.setOnLongClickListener { demoMenu(it); true }        // 시연: 실시간 API 없이 예외 화면 보기
 
-        childFragmentManager.setFragmentResultListener(TrainPickSheet.KEY, viewLifecycleOwner) { _, r -> vm.boardNext(r.getInt(TrainPickSheet.RES_WAIT)) }
+        childFragmentManager.setFragmentResultListener(TrainPickSheet.KEY, viewLifecycleOwner) { _, r -> vm.boardNext(r.getInt(TrainPickSheet.RES_WAIT), r.getString(TrainPickSheet.RES_TRAIN)) }
 
         // 핸즈프리로 시작: 어떤 열차로 안내하는지 말하고, 다른 열차면 '다음 열차'
         voice = com.myway.app.ui.common.VoiceAsk(requireActivity(), tts)
