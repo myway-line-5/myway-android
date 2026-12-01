@@ -5,6 +5,7 @@ import com.myway.app.data.repository.RealtimeRepository
 import com.myway.app.data.repository.RepositoryProvider
 import com.myway.app.data.repository.Resource
 import com.myway.app.data.repository.TrainState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -192,9 +193,11 @@ object TripEngine {
         if (RepositoryProvider.USE_FAKE) return
         val repo = RepositoryProvider.realtimeRepository()
         liveJob = scope.launch {
-            while (true) {
+            while (_state.value !is TripState.Arrived) {                // 도착하면 더 묻지 않음 (호출량·배터리)
                 if (!hold) {
-                    try { pollLive(repo) } catch (e: Exception) { _feed.value = Feed.OFFLINE; tracking = false }
+                    try { pollLive(repo) }
+                    catch (e: CancellationException) { throw e }          // 안내 종료·재시작으로 취소된 건 오류가 아님 (새 안내를 '오프라인'으로 덮지 않게)
+                    catch (e: Exception) { _feed.value = Feed.OFFLINE; tracking = false }
                 }
                 delay(LIVE_MS)
             }
@@ -226,6 +229,8 @@ object TripEngine {
                 val w = _state.value as? TripState.Waiting
                 if (w != null && w.leg == leg) {
                     waitSpeed = 1
+                    // 첫 구간이면 예정 도착 시각·적립 기준 시간도 진짜 기다림으로 맞춤 (지금까지 기다린 시간 + 남은 시간)
+                    if (leg == 0) firstWait = ((android.os.SystemClock.elapsedRealtime() - startedMs) / 1000).toInt() + best.seconds
                     _waitLeft.value = best.seconds
                     _state.value = TripState.Waiting(leg, best.seconds)
                 }
@@ -248,7 +253,7 @@ object TripEngine {
                     return
                 }
                 val idx = leg.stops.indexOfFirst { sameStation(it.name, train.stationName) }
-                if (idx < 0 && s.at == 0) return                            // train not at boarding station yet: wait in place
+                if (idx < 0 && s.at == 0) return                            // 아직 승차역 전: 그 자리에서 기다림
                 if (idx < 0) { tracking = false; _feed.value = Feed.DELAYED; return }   // 이 구간 밖 (다른 방향 열차 등)
                 // 역에 '들어오는 중'이면 아직 앞 역
                 val eff = when (train.state) {
